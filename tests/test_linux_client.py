@@ -194,6 +194,27 @@ class NftRuleset(unittest.TestCase):
 
 
 class Helpers(unittest.TestCase):
+    def test_busy_port_uses_proxy_bound_port(self):
+        from unittest.mock import Mock
+        client = Mock(listen_port=lc.LOCAL_PORT)
+        client.start.side_effect = [lc.BridgeError("busy"), 45678]
+        port = lc.start_local_proxy(client)
+        self.assertEqual(client.listen_port, 0)
+        cfg, _, _ = lc.plan(profile(), port, BRIDGE, False)
+        self.assertEqual(next(o["server_port"] for o in cfg["outbounds"] if o["type"] == "socks"), 45678)
+
+    def test_profile_validation_and_defaults(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "profile.json"
+            for value in ([], profile(port=True), profile(port=0), profile(port=65536)):
+                path.write_text(json.dumps(value))
+                with self.assertRaises(SystemExit):
+                    lc.load_profile(path)
+            path.write_text(json.dumps(profile()))
+            self.assertEqual(lc.load_profile(path)["port"], 443)
+            path.write_text(json.dumps(profile(port=8443)))
+            self.assertEqual(lc.load_profile(path)["port"], 8443)
+
     def test_resolv_conf_parsing_skips_loopback_stub_and_tunnel(self):
         text = "nameserver 127.0.0.53\nnameserver 192.168.1.1\nnameserver 172.19.0.2\nnameserver ::1\nnameserver 192.168.1.1\n"
         self.assertEqual(ln.parse_resolv_conf(text, (ln.TUN_DNS,)), ["192.168.1.1"])

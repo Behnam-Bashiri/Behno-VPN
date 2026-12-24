@@ -17,7 +17,7 @@
 
 - توزیع با systemd و هستهٔ دارای TUN و nftables (Ubuntu 22.04+، Debian 12+، Fedora، Arch و مشابه). معماری amd64 یا arm64.
 - دسترسی root (sudo).
-- یک **Tapik Bridge نسخهٔ 0.9.5 یا بالاتر** که روی آن یک کاربر ساخته‌اید: آدرس (IP یا دامنه)، پورت (معمولاً 8443)، نام کاربری و رمز.
+- یک **Tapik Bridge نسخهٔ 0.9.5 یا بالاتر** که روی آن یک کاربر ساخته‌اید: آدرس (IP یا دامنه)، پورت (پیش‌فرض نصب جدید 443)، نام کاربری و رمز.
 
 بسته‌های لازم:
 
@@ -66,7 +66,7 @@ sudo nano /etc/tapikvpn/profile.json
 ```json
 {
   "server": "bridge.example.com",
-  "port": 8443,
+  "port": 443,
   "username": "ali",
   "password": "رمز-شما",
   "tls": true,

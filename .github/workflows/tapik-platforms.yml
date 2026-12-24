@@ -1,0 +1,34 @@
+name: Tapik platform checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["ios/**", "deploy/**", "install_linux.sh", ".github/workflows/tapik-platforms.yml"]
+jobs:
+  iphone:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: sh ios/prepare.sh
+      - run: xcodebuild -project ios/Tapik.xcodeproj -scheme Tapik -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo sh deploy/install-ubuntu.sh server
+      - run: |
+          sudo tapik-admin add ci >/dev/null
+          sudo tapik-admin wireguard on --endpoint 127.0.0.1
+          sudo systemctl restart tapik-server
+          for i in {1..15}; do
+            if sudo tapik-admin wg-conf ci | grep -q '^Endpoint = 127.0.0.1:51820'; then break; fi
+            sleep 1
+          done
+          sudo tapik-admin wg-conf ci | grep -q '^Endpoint = 127.0.0.1:51820'
+          sudo systemctl is-active tapik-server
+          sudo ss -lun | grep ':51820 '
+          sudo ss -ltn | grep ':443 '
+      - run: |
+          sudo sh deploy/install-ubuntu.sh client
+          sudo tapik-linux --help
+          sudo python3 -m unittest tests.test_linux_client.NftRuleset

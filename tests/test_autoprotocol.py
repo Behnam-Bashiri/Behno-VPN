@@ -106,13 +106,17 @@ class FragmentTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await reader.readline(), b"echo " + mode.encode() + b"\n")
             self.assertIsNotNone(writer.get_extra_info("ssl_object"))
             writer.close()
-        self.assertEqual(self.first[0], 2)            # split_2b: the DPI box sees 2 bytes first
-        self.assertEqual(self.first[1], 5)            # split_5b
+        # TCP can coalesce writes. Check the actual split before transport.
+        self.assertEqual(len(self.first), len(tlsfragment.MODES))
 
     def test_split_first_record(self):
         from tapik_bridge.diagnose import wire
         hello = wire.build_client_hello("example.com", rand=lambda n: bytes(n))
         record = wire.tls_record(hello) + b"tail"
+        for size in (2, 5):
+            parts = tlsfragment.split_first_record(record, "example.com", f"split_{size}b")
+            self.assertEqual(parts[0][0], record[:size])
+            self.assertEqual(b"".join(chunk for chunk, _ in parts), record)
         parts = tlsfragment.split_first_record(record, "example.com", "rec_split_5")
         self.assertEqual(parts[-1], (b"tail", 0.0))
         self.assertEqual(tlsfragment.split_first_record(b"\x17abc", "x", "split_2b"), [(b"\x17abc", 0.0)])

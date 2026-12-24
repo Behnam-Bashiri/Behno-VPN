@@ -37,7 +37,7 @@ APP_DIR = os.environ.get("TAPIK_APP_DIR", "/opt/tapikvpn")
 LOCAL_PORT = 10808
 
 PROFILE_TEMPLATE = {
-    "server": "", "port": 8443, "username": "", "password": "",
+    "server": "", "port": 443, "username": "", "password": "",
     "tls": True, "domain": "", "sni": "", "path": "/",
     "mode": "services", "services": ["ai"], "custom": [],
     "allow_lan": False, "block_quic": True, "singbox": "", "direct_dns": "system", "tls_fragment": "",
@@ -57,7 +57,11 @@ def load_profile(path=PROFILE_PATH):
         raise SystemExit(f"cannot read profile {path}: {error}. Run `tapik-linux init`.")
     except ValueError as error:
         raise SystemExit(f"profile {path} is not valid JSON: {error}")
+    if not isinstance(data, dict):
+        raise SystemExit("profile must be a JSON object")
     prof = dict(PROFILE_TEMPLATE, **data)
+    if type(prof["port"]) is not int or not 1 <= prof["port"] <= 65535:
+        raise SystemExit("port must be an integer between 1 and 65535")
     prof["password"] = os.environ.get("TAPIK_BRIDGE_PASSWORD") or prof["password"]
     if not prof["server"] or not prof["username"] or not prof["password"]:
         raise SystemExit("profile needs server, username and password (or env TAPIK_BRIDGE_PASSWORD)")
@@ -182,6 +186,14 @@ def cleanup(state_path=STATE_PATH, state_dir=STATE_DIR, keep_lock=False):
             pass
 
 
+def start_local_proxy(client):
+    try:
+        return client.start()
+    except BridgeError:
+        client.listen_port = 0
+        return client.start()
+
+
 def connect(prof, singbox=None):
     server, port = prof["server"], int(prof["port"])
     bridge_ips = resolve_bridge_ips(server)
@@ -205,9 +217,10 @@ def connect(prof, singbox=None):
         if update and update[1]:
             raise SystemExit(f"Bridge requires client update to {update[0]}; connection refused")
         bridge_ipv6 = bool(client.server_has_ipv6)
-        config, final, lock = plan(prof, LOCAL_PORT, bridge_ips, bridge_ipv6, direct_dns or None,
-                                   domestic_list(prof))
         require_root()
+        socks_port = start_local_proxy(client)
+        config, final, lock = plan(prof, socks_port, bridge_ips, bridge_ipv6, direct_dns or None,
+                                   domestic_list(prof))
         os.makedirs(STATE_DIR, exist_ok=True)
         cfg_fd, cfg_path = tempfile.mkstemp(prefix="tapik-singbox-", suffix=".json", dir=STATE_DIR, text=True)
         with os.fdopen(cfg_fd, "w", encoding="utf-8") as f:
@@ -219,11 +232,6 @@ def connect(prof, singbox=None):
         # 1) lock first: nothing leaves outside the bridge while the tunnel is coming up
         ln.nft_apply(lock)
         log("[Lock] Kill switch is up (everything except the bridge is blocked until the tunnel is ready).")
-        try:
-            client.start()
-        except BridgeError:
-            client.listen_port = 0
-            client.start()
         if not client.wait_ready(timeout=client.connect_timeout + 2):
             raise SystemExit("Bridge did not answer; staying locked. Run `tapik-linux disconnect` to lift the lock.")
         proc = subprocess.Popen([singbox, "run", "-c", cfg_path], stdout=sys.stdout, stderr=sys.stderr)
@@ -481,7 +489,7 @@ def main(argv=None):
         return doctor(args)
 
     if args.cmd == "init":
-        os.makedirs(os.path.dirname(args.profile), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(args.profile)), exist_ok=True)
         if os.path.exists(args.profile):
             raise SystemExit(f"{args.profile} exists; not overwritten")
         fd = os.open(args.profile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

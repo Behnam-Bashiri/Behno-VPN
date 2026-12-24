@@ -32,6 +32,8 @@
 
 <br>
 
+[راهنمای نصب سرور و کلاینت Ubuntu و ساخت نسخهٔ آزمایشی آیفون](docs/ubuntu-iphone-fa.md)
+
 ## 💡 چرا Tapik VPN؟
 
 <table>
