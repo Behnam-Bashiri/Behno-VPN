@@ -1,0 +1,4 @@
+vendor/
+Generated/
+*.xcodeproj/
+*.conf

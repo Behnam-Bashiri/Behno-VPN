@@ -1,0 +1,57 @@
+name: Tapik
+options:
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  WireGuardKit:
+    path: vendor/wireguard-apple
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TAP_SERVICE: org.example.tapik
+    CODE_SIGN_ENTITLEMENTS: VPN.entitlements
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    SUPPORTED_PLATFORMS: iphoneos
+targets:
+  Tapik:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TAP_SERVICE)
+    info:
+      path: Generated/App.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDisplayName: Tapik
+    dependencies:
+      - target: Tunnel
+        embed: true
+  Tunnel:
+    type: app-extension
+    platform: iOS
+    sources: [Tunnel]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TAP_SERVICE).Tunnel
+      LIBRARY_SEARCH_PATHS: "$(inherited) $(CONFIGURATION_BUILD_DIR)"
+    info:
+      path: Generated/Tunnel.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    preBuildScripts:
+      - name: Build WireGuard Go
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          make -C "$SRCROOT/vendor/wireguard-apple/Sources/WireGuardKitGo" build
+    dependencies:
+      - package: WireGuardKit
+schemes:
+  Tapik:
+    build:
+      targets:
+        Tapik: all
