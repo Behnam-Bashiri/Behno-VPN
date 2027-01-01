@@ -1,4 +1,5 @@
 from core import *
+import mobile
 from flask import Flask,render_template,request,session,abort,redirect,flash,send_file,Response
 from werkzeug.security import check_password_hash,generate_password_hash
 import requests,hmac
@@ -13,6 +14,7 @@ def no_cache(r):
     return r
 @app.before_request
 def guard():
+    if request.endpoint=="mobile_login": return
     if request.endpoint=="static": return
     if session.get("user") and time.time()-session.get("signed_at",0)>8*3600: session.clear()
     if 'csrf' not in session: session['csrf']=secrets.token_urlsafe(24)
@@ -31,8 +33,10 @@ def login():
         return render_template('index.html',page='login'),401
     return render_template('index.html',page='login')
 @app.get('/')
-def home():
-    page=request.args.get('p','home')
+def home(credentials=None):
+    page='users' if credentials else request.args.get('p','home')
+    if credentials:
+        return render_template('credentials.html',phone=credentials[0],password=credentials[1],host=host)
     d=live()
     return render_template('index.html',page=page,bridge_host=host,bank=bank_details(),invoice=invoice,users=users(),report=report,live=d,online=time.time()-d.get('time',0)<30,plans=rows('SELECT * FROM plans ORDER BY id DESC'),orders=rows('SELECT * FROM orders ORDER BY id DESC LIMIT 200'),discounts=rows('SELECT * FROM discounts'),owners={r['account']:r['chat'] for r in rows('SELECT * FROM owners')},get=get,state=state,secret=session.pop('show',''))
 @app.get('/receipt/<int:i>')
@@ -115,7 +119,14 @@ def action():
         if a=='logout':
             session.clear()
             return redirect('/login')
-        if a=='create': create_user(n.strip(),f['gb'],f['days'])
+        if a=='create':
+            _,phone,password=mobile.register(f.get('phone',''),f['gb'],f['days'])
+            return home((phone,password))
+        elif a=='mobile':
+            return home(mobile.rotate(n,f['phone']))
+        elif a=='revoke_mobile':
+            if f.get('confirm')!='yes': raise ValueError()
+            with db() as c: c.execute('DELETE FROM mobile_accounts WHERE account=?',(n,))
         elif a=='delete': delete_user(n,f.get('verify',''))
         elif a=='plan': plan(f['title'],f['gb'],f['days'],f['price'],i or 0)
         elif a=='toggleplan': toggle(i)
@@ -189,3 +200,13 @@ def stats_api():
 def account_link(name):
     if name not in users(): abort(404)
     return dict(uri=link(name))
+
+app.add_url_rule('/api/mobile/login', 'mobile_login', mobile.login, methods=['POST'])
+app.add_url_rule('/profile/<name>/<kind>', 'export_profile', mobile.export, methods=['GET'])
+
+@app.context_processor
+def account_details():
+    if request.endpoint=='home' and request.args.get('p')=='users':
+        return dict(phones=mobile.phones(), has_ovpn=(base/'client.ovpn').exists(),
+                    bridge_host=host)
+    return {}

@@ -9,7 +9,7 @@ function paint(){
   const c=index.get(u.name)
   if(!c)continue
   c.style.order=i
-  c.hidden=!u.name.toLowerCase().includes(term)||(filter!=='all'&&!u[filter])
+  c.hidden=!(u.name+' '+(c.dataset.phone||'')).toLowerCase().includes(term)||(filter!=='all'&&!u[filter])
   if(!c.hidden)count++
  }
  el('none').hidden=!!count
@@ -56,15 +56,40 @@ async function refresh(){
 }
 el('search').oninput=paint;el('sort').onchange=paint
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;paint()})
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
- const box=el(b.dataset.open),img=box.querySelector('img')
+function openBox(box,trigger){
+ if(!box||box.open)return
+ const img=box.querySelector('img[data-src]')
  if(img)img.src=img.dataset.src
- if(box.showModal)box.showModal()
- else {box.setAttribute('open','');box.scrollIntoView()}
+ box.returnFocus=trigger
+ if(typeof box.showModal==='function')box.showModal()
+ else box.setAttribute('open','')
+ document.documentElement.classList.add('modal-open')
+ box.scrollTop=0
+}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{
+ e.preventDefault()
+ openBox(el(b.dataset.open),b)
 })
 document.querySelectorAll('dialog').forEach(box=>{
- box.querySelector('.close').onclick=()=>box.close?box.close():box.removeAttribute('open')
- box.onclose=()=>{el('rawlink').value='';box.querySelector('img')?.removeAttribute('src')}
+ function cleanup(){
+  document.documentElement.classList.remove('modal-open')
+  el('rawlink').value=''
+  box.querySelector('img')?.removeAttribute('src')
+  box.querySelectorAll('details').forEach(d=>d.open=false)
+  box.returnFocus?.focus({preventScroll:true})
+ }
+ function close(){
+  if(typeof box.close==='function')box.close()
+  else {box.removeAttribute('open');cleanup()}
+ }
+ const button=box.querySelector('.close')
+ if(button){button.type='button';button.onclick=close}
+ box.addEventListener('close',cleanup)
+ box.addEventListener('click',e=>{
+  if(e.target!==box)return
+  const r=box.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+ })
 })
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
  b.disabled=true
@@ -73,7 +98,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
   if(r.redirected){location.replace('/login');return}
   const {uri}=await r.json()
   try{await navigator.clipboard.writeText(uri);b.textContent='کپی شد ✓'}
-  catch{el('rawlink').value=uri;el('copybox').showModal();el('rawlink').select()}
+  catch{el('rawlink').value=uri;openBox(el('copybox'),b);el('rawlink').select()}
  }catch{b.textContent='خطای دریافت'}
  finally{setTimeout(()=>{b.disabled=false;b.textContent='کپی لینک'},1800)}
 })

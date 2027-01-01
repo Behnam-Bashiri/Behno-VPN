@@ -34,3 +34,18 @@ form{margin:12px 0;align-items:end}header,.spread,.headline{justify-content:spac
 .actions{display:grid;grid-template-columns:1fr 1fr .6fr;gap:7px}.actions button{padding:8px 4px;font-size:14px}.actions button:first-child{background:#173958}
 dialog{border:none;border-radius:22px;width:min(460px,94vw);padding:24px;color:inherit;max-height:88dvh}dialog::backdrop{background:#0c1e39a6;backdrop-filter:blur(4px)}dialog .close{background:#eff4fa;color:#264569;font-size:23px;line-height:1;padding:8px 12px}dialog input:not([type=checkbox]){width:100%}dialog label:not(.row){flex:1;min-width:145px}dialog hr{border:0;border-top:1px solid #e8edf4;margin:18px 0}dialog h3{margin-bottom:5px}.limits{font-size:14px;margin:16px 0}.qrImage{width:100%;display:block;image-rendering:pixelated}.ac[hidden]{display:none}
 @media(max-width:760px){.accountCounts{grid-template-columns:1fr 1fr;gap:8px}.accountCounts button{font-size:13px;padding:8px 11px}.tools{margin:14px 0}.tools input,.tools select{font-size:14px;padding:8px 10px}.tools select{flex:1}.pulse{font-size:12px}.pulse #alarm{order:3;flex:0 0 100%}.acctHead{gap:4px}.acctHead button{padding:8px;font-size:13px}.acctHead small{font-size:12px}.ac{padding:16px}}
+html.modal-open,html.modal-open body{overflow:hidden}
+dialog:not([open]){display:none}
+dialog[open]{position:fixed;inset:0;margin:auto;width:min(94vw,500px);max-width:94vw;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:0 20px 22px;z-index:1100;box-shadow:0 16px 70px #10254038;background:white;color:#142844;overflow-wrap:anywhere}
+dialog[open]>.row:first-child{position:sticky;top:0;z-index:2;padding:15px 0;background:white;border-bottom:1px solid #e2e9ef;margin-bottom:14px;flex-wrap:nowrap}
+dialog .close{min-height:42px;min-width:42px;flex:none}
+dialog form,.credentials{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+dialog form{margin:12px 0}
+dialog label,dialog input,dialog button,.credentials input{max-width:100%;min-width:0;box-sizing:border-box}
+dialog label:not(.row),.credentials label{display:grid;gap:5px;min-width:0}
+dialog input:not([type=checkbox]),.credentials input{width:100%;font-size:16px}
+dialog details{border-top:1px solid #e2e9ef;padding:10px 0}
+dialog summary{font-weight:700;cursor:pointer;padding:5px 0}
+dialog details a{display:inline-block;padding:8px;color:#006c62}
+dialog .qrImage{max-width:100%;height:auto}
+.credentials{width:min(94vw,480px);margin:8vh auto}

@@ -127,16 +127,20 @@ def delete_user(n,verify):
             raise AccountError("اول سفارش در انتظار این حساب را تعیین تکلیف کنید.")
         c.execute("DELETE FROM codes WHERE account=?",(n,))
         c.execute("DELETE FROM owners WHERE account=?",(n,))
+        c.execute("DELETE FROM mobile_accounts WHERE account=?",(n,))
         obj['users'].remove(u)
         save(obj)
 
-def create_user(n,gb,days):
+def create_user(n,gb,days,phone='',password=''):
     gb,days=numbers(gb,days)
     if not re.fullmatch('[a-zA-Z0-9_][a-zA-Z0-9_-]{1,30}',n): raise AccountError('نام باید ۲ تا ۳۱ نویسه انگلیسی، عدد، خط تیره یا زیرخط باشد و با خط تیره شروع نشود.')
     with db() as c:
         obj=cfg()
         if any(u['name'].lower()==n.lower() for u in obj['users']): raise AccountError('این نام کاربری قبلاً ثبت شده است.')
         obj['users'].append(dict(name=n,password=secrets.token_urlsafe(22),uuid=str(uuid.uuid4()),enabled=True,quota_gb=gb,expires=expiry(days)))
+        if phone or password:
+            from mobile import enroll
+            enroll(c,obj['users'][-1],phone,password)
         save(obj)
 def renew_limit(u,gb,days):
     if not u.get('enabled',True) or u.get('quota_period')=='month': raise ValueError()

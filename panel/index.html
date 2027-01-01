@@ -1,5 +1,5 @@
 <!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Behno-VPN | مدیریت</title>
-<link rel="stylesheet" href="/static/style.css?v=6">{% if page in ('payment','orders','bot') %}<link rel="stylesheet" href="/static/payment.css?v=1"><script defer src="/static/payment.js?v=1"></script>{% endif %}<body class="{{page}}">{% macro ico(k) %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ {'home':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','users':'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 3 7','plans':'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5','codes':'M4 20L20 4 M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0','orders':'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h4','bot':'M3 11l18-8-4 18-6-5-3 3v-6z M8 13l9-6-6 9','cpu':'M5 5h14v14H5z M9 9h6v6H9z M8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3M19 8h3m-3 8h3','ram':'M2 6h20v12H2z M6 10v4m4-4v4m4-4v4m4-4v4 M7 18v2m10-2v2','disk':'M3 14l3-10h12l3 10v6H3z M3 14h18 M16 17h1'}.get(k,'') }}"/></svg>{% endmacro %}
+<link rel="stylesheet" href="/static/style.css?v=12">{% if page in ('payment','orders','bot') %}<link rel="stylesheet" href="/static/payment.css?v=1"><script defer src="/static/payment.js?v=1"></script>{% endif %}<body class="{{page}}">{% macro ico(k) %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ {'home':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','users':'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 3 7','plans':'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5','codes':'M4 20L20 4 M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0','orders':'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h4','bot':'M3 11l18-8-4 18-6-5-3 3v-6z M8 13l9-6-6 9','cpu':'M5 5h14v14H5z M9 9h6v6H9z M8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3M19 8h3m-3 8h3','ram':'M2 6h20v12H2z M6 10v4m4-4v4m4-4v4m4-4v4 M7 18v2m10-2v2','disk':'M3 14l3-10h12l3 10v6H3z M3 14h18 M16 17h1'}.get(k,'') }}"/></svg>{% endmacro %}
 {% macro logo() %}<div class="brand"><svg viewBox="0 0 44 48" fill="none"><path fill="#45e3c2" d="M22 1 42 9v14Q41 38 22 47 3 38 2 23V9Z"/><path d="M12 16h20M22 16v16" stroke="#132849" stroke-linecap="round" stroke-width="5"/></svg><div>Behno-VPN<small>VPN CONTROL</small></div></div>{% endmacro %}
 {% macro csrf() %}<input type=hidden name=csrf value="{{session.csrf}}">{% endmacro %}
 {% macro fields(a,i='',n='') %}{{csrf()}}<input type=hidden name=action value="{{a}}"><input type=hidden name=page value="{{page}}"><input type=hidden name=id value="{{i}}"><input type=hidden name=name value="{{n}}">{% endmacro %}
@@ -58,18 +58,23 @@
 <div class="scroll"><table><thead><tr>{% for label in ['حساب','نشست','امروز','مصرف کل','باقی‌مانده','ارسال / دریافت'] %}<th>{{label}}</th>{% endfor %}</tr></thead><tbody id="body"></tbody></table></div></article>
 <div class="row status"><span id="bridge">Behno-VPN</span><span id="wg">WireGuard</span><span id="tg">تلگرام</span></div>
 <p class="hint">سرعت شبکه شامل همهٔ سرویس‌های سرور است. مصرف حساب‌ها فقط ترافیک ثبت‌شده در Behno-VPN را نشان می‌دهد. زمان نمودارها به وقت تهران است.</p>
-<script defer src="/static/dashboard.js?v=6"></script>{% endif %}{% if page=='users' %}<section class="acctHead row spread"><div><small id="fresh">در حال دریافت آمار…</small></div><button data-open="create">＋ ساخت حساب</button></section>
+<script defer src="/static/dashboard.js?v=6"></script>{% endif %}{% if page=='users' %}<section class="acctHead row spread"><div><small id="fresh">در حال دریافت آمار…</small></div><button type="button" data-open="create">＋ ساخت حساب</button></section>
 <div class="accountCounts">{% for k,title in [('all','کل حساب‌ها'),('online','آنلاین'),('near','رو به پایان'),('blocked','متوقف یا تمام‌شده')] %}<button data-filter="{{k}}" aria-pressed="{{'true' if k=='all' else 'false'}}"><span>{{title}}</span><b id="num{{k}}">—</b></button>{% endfor %}</div>
 <div class="tools row spread"><input type=search id=search placeholder="جست‌وجوی نام حساب…" aria-label="جست‌وجوی حساب"><select id=sort aria-label="مرتب‌سازی"><option value=name>نام حساب</option><option value=used>بیشترین مصرف</option><option value=until>نزدیک‌ترین انقضا</option></select></div>
+<article>
+<h3>اتصال با اپ Behno-VPN</h3>
+<p>آدرس سرور <b dir=ltr>{{bridge_host}}</b> را در اپ وارد کنید. برای هر حساب از بخش ویرایش، شماره و رمز ورود تعیین کنید.</p>
+<small>اندروید از VLESS، Trojan، WireGuard و OpenVPN و آیفون از WireGuard استفاده می‌کند. OpenVPN فقط برای حساب‌های بدون محدودیت حجم، سرعت و دستگاه ارائه می‌شود.</small>
+</article>
 <p id="none" hidden>حسابی با این مشخصات پیدا نشد.</p>
 <div id="cards">{% for n,u in users.items() %}
-<article class="ac" data-n="{{n}}">
-<div class="row spread"><div class="identity"><i>{{n[:1]|upper}}</i><div><h2 dir=ltr>{{n}}</h2><small data-key=seen>…</small></div></div><span class="state" data-key=status>…</span></div>
+<article class="ac" data-n="{{n}}" data-phone="{{phones.get(n,'')}}">
+<div class="row spread"><div class="identity"><i>{{n[:1]|upper}}</i><div><h2 dir=ltr>{{phones.get(n,n)}}</h2><small data-key=seen>…</small></div></div><span class="state" data-key=status>…</span></div>
 <div class="row spread quota"><span>مصرف کل</span><b dir=ltr data-key=quota>—</b></div>
 <div class="meter"><div></div></div>
 <div class="row spread caption"><small data-key=left></small><small data-key=pct></small></div>
 <div class="acInfo">{% for k,t in [('today','مصرف امروز'),('end','اعتبار'),('speed','↓ دریافت / ↑ ارسال'),('devices','دستگاه فعال')] %}<div><small>{{t}}</small><b data-key="{{k}}">—</b></div>{% endfor %}</div>
-<div class="actions"><button data-open="edit{{loop.index}}">ویرایش و حذف</button><button class=soft data-copy>کپی لینک</button><button class=soft data-open="qr{{loop.index}}">QR</button></div>
+<div class="actions"><button type="button" data-open="edit{{loop.index}}">ویرایش و حذف</button><button class=soft data-copy>کپی لینک</button><button class=soft data-open="qr{{loop.index}}">QR</button></div>
 </article>
 {% endfor %}</div>
 {% for n,u in users.items() %}
@@ -79,13 +84,33 @@
 <form method=post action=/do>{{fields('edit','',n)}}<label>سقف کل (GB)<input name=gb type=number min=0 max=100000 placeholder="بدون تغییر"></label><label>روز از امروز<input name=days type=number min=0 max=3650 placeholder="بدون تغییر"></label><small>صفر برای نامحدود کردن است. تغییر سقف مصرف قبلی را پاک نمی‌کند.</small><button>ذخیره تغییرات</button></form>
 <hr><h3>اتصال تلگرام</h3><p>{{owners.get(n,'متصل نیست')}}</p>{% if n in owners %}{{btn('unlink','قطع اتصال تلگرام','',n)}}{% else %}{{btn('issue','کد اتصال ۱۵ دقیقه‌ای','',n)}}{% endif %}
 <details><summary>وضعیت و بازنشانی حساب</summary>{{btn('toggle','غیرفعال کردن' if u.get('enabled',True) else 'فعال کردن','',n)}}<form method=post action=/do>{{fields('reset','',n)}}<label class=row><input type=checkbox name=confirm value=yes required>صفر کردن مصرف را تأیید می‌کنم</label><button class=red>بازنشانی مصرف</button></form></details>
+<details><summary>ورود موبایل • {{phones.get(n,'تعریف نشده')}}</summary>
+<form method="post" action="/do">{{fields('mobile','',n)}}
+<label>شماره موبایل<input dir=ltr type=tel name=phone value="{{phones.get(n,'')}}" placeholder="09xxxxxxxxx" required></label>
+<p>با صدور رمز جدید، رمز قبلی اپ دیگر قابل استفاده نیست.</p>
+<button>ذخیره شماره و ساخت رمز جدید</button></form>
+{% if n in phones %}<form method=post action=/do>{{fields('revoke_mobile','',n)}}<label class=row><input type=checkbox name=confirm value=yes required>لغو ورودهای بعدی اپ</label><small>برای قطع پروفایل‌های قبلی، حساب را غیرفعال کنید.</small><button class=red>لغو ورود</button></form>{% endif %}
+</details>
+<details><summary>دریافت پروفایل‌های اتصال</summary>
+<p>این فایل‌ها خصوصی‌اند. فقط به صاحب حساب تحویل دهید.</p>
+<div class=row>{% for k,t in [('vless','VLESS'),('trojan','Trojan'),('wireguard','WireGuard')] %}
+<a href="{{url_for('export_profile',name=n,kind=k)}}" download>{{t}}</a>{% endfor %}</div>
+{% if has_ovpn and not (u.get('quota_gb') or u.get('speed_mbps') or u.get('upload_mbps') or u.get('download_mbps') or u.get('max_devices') or u.get('max_ips') or u.get('upstream')) %}
+<a href="{{url_for('export_profile',name=n,kind='openvpn')}}" download>OpenVPN</a>
+<small>در اپ اندروید اطلاعات اتصال خودکار دریافت می‌شود.</small>
+{% endif %}</details>
 <details><summary>حذف حساب</summary>
 <form method=post action=/do>{{fields('delete','',n)}}<label>برای حذف حساب و قطع ارتباط تلگرام، نام {{n}} را دقیق وارد کنید<input name=verify required autocomplete=off dir=ltr></label><button class=red>حذف دائمی حساب</button></form></details></dialog>
 {% endfor %}
 <dialog id=create><div class="row spread"><h2>ساخت حساب</h2><button class=close aria-label="بستن">×</button></div>
-<form method=post action=/do>{{csrf()}}<input type=hidden name=action value=create><input type=hidden name=page value=users><label>نام کاربری انگلیسی<input name=name required minlength=2 maxlength=31 dir=ltr pattern="[a-zA-Z0-9_][a-zA-Z0-9_\-]{1,30}" placeholder="username"></label><label>حجم (GB)<input name=gb type=number min=0 max=100000 required></label><label>مدت (روز)<input name=days type=number min=0 max=3650 required></label><small>برای حجم یا زمان نامحدود عدد صفر را وارد کنید.</small><button>ایجاد حساب</button></form></dialog>
+<form method=post action=/do>{{fields('create')}}
+<label>شماره موبایل و نام کاربری<input required dir=ltr type=tel autocomplete=off name=phone placeholder="09xxxxxxxxx"></label>
+<label>حجم به گیگابایت<input name=gb type=number min=0 max=100000 required></label>
+<label>مدت به روز<input name=days type=number min=0 max=3650 required></label>
+<small>صفر یعنی نامحدود. رمز به صورت خودکار ساخته می‌شود.</small>
+<button>ایجاد حساب و دریافت رمز</button></form></dialog>
 <dialog id=copybox><button class=close aria-label="بستن">×</button><p>لینک خصوصی را کپی کنید</p><input dir=ltr readonly id=rawlink></dialog>
-<script defer src="/static/accounts.js?v=9"></script>{% elif page=='plans' %}<article><h2>بستهٔ جدید</h2>{{bundle()}}</article>{% for t in plans %}<article>{{bundle(t)}}{{btn('toggleplan','توقف فروش' if t.active else 'نمایش در ربات',t.id)}}</article>{% endfor %}
+<script defer src="/static/accounts.js?v=12"></script>{% elif page=='plans' %}<article><h2>بستهٔ جدید</h2>{{bundle()}}</article>{% for t in plans %}<article>{{bundle(t)}}{{btn('toggleplan','توقف فروش' if t.active else 'نمایش در ربات',t.id)}}</article>{% endfor %}
 {% elif page=='codes' %}<article><h2>تخفیف درصدی</h2><p>هر شناسه یک بار. ثبت دوبارهٔ کد، شرایط آن را به‌روز می‌کند.</p><form method=post action=/do>{{fields('discount')}}<input name=code placeholder="کد انگلیسی" required><input name=pct type=number min=1 max=100 placeholder="درصد" required><input name=cap type=number min=1 placeholder="تعداد کل" required><input name=days type=number min=1 placeholder="روز اعتبار" required><button>ذخیره</button></form></article>
 {% for x in discounts %}<article>{{x.code}} • {{x.pct}}٪ • {{x.cap}} بار • تا {{x.ends}}{{btn('togglecode','خاموش' if x.active else 'فعال',x.code)}}</article>{% endfor %}
 {% elif page=='orders' %}<h2>سفارش‌های اخیر</h2><p>برای کارت‌به‌کارت ابتدا اطلاعات کارت را در تنظیمات ثبت کنید. پیام آماده را کپی کرده و خصوصی به خریدار بدهید. تأیید را فقط پس از تطبیق با گردش حساب انجام دهید.</p>

@@ -1,0 +1,18 @@
+name: Panel and Telegram tests
+on:
+  workflow_dispatch:
+  push:
+    paths: ['panel/**', '.github/workflows/panel.yml']
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r panel/requirements.txt cryptography playwright
+      - run: PYTHONPATH=. python panel/smoke.py
+      - run: PYTHONPATH=. python panel/check_dialogs.py
