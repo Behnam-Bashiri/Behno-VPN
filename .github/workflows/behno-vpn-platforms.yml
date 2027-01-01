@@ -9,6 +9,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+          cache: false
+      - run: ln -s "$(go env GOROOT)/bin" ios/go-bin
       - run: sh ios/prepare.sh
       - run: xcodebuild -project ios/BehnoVPN.xcodeproj -scheme BehnoVPN -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
       - uses: actions/upload-artifact@v4
