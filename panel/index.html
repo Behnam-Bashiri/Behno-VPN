@@ -1,0 +1,114 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Behno-VPN | مدیریت</title>
+<link rel="stylesheet" href="/static/style.css?v=6">{% if page in ('payment','orders','bot') %}<link rel="stylesheet" href="/static/payment.css?v=1"><script defer src="/static/payment.js?v=1"></script>{% endif %}<body class="{{page}}">{% macro ico(k) %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ {'home':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','users':'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 3 7','plans':'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5','codes':'M4 20L20 4 M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0','orders':'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h4','bot':'M3 11l18-8-4 18-6-5-3 3v-6z M8 13l9-6-6 9','cpu':'M5 5h14v14H5z M9 9h6v6H9z M8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3M19 8h3m-3 8h3','ram':'M2 6h20v12H2z M6 10v4m4-4v4m4-4v4m4-4v4 M7 18v2m10-2v2','disk':'M3 14l3-10h12l3 10v6H3z M3 14h18 M16 17h1'}.get(k,'') }}"/></svg>{% endmacro %}
+{% macro logo() %}<div class="brand"><svg viewBox="0 0 44 48" fill="none"><path fill="#45e3c2" d="M22 1 42 9v14Q41 38 22 47 3 38 2 23V9Z"/><path d="M12 16h20M22 16v16" stroke="#132849" stroke-linecap="round" stroke-width="5"/></svg><div>Behno-VPN<small>VPN CONTROL</small></div></div>{% endmacro %}
+{% macro csrf() %}<input type=hidden name=csrf value="{{session.csrf}}">{% endmacro %}
+{% macro fields(a,i='',n='') %}{{csrf()}}<input type=hidden name=action value="{{a}}"><input type=hidden name=page value="{{page}}"><input type=hidden name=id value="{{i}}"><input type=hidden name=name value="{{n}}">{% endmacro %}
+{% macro btn(a,label,i='',n='') %}<form method=post action="/do">{{fields(a,i,n)}}<button>{{label}}</button></form>{% endmacro %}
+{% macro bundle(t={}) %}<form method=post action="/do">{{fields('plan',t.id)}}<label>نام بسته<input name=title required maxlength=36 value="{{t.title}}"></label><label>گیگابایت<input type=number min=1 name=gb required value="{{t.gb}}"></label><label>روز<input type=number min=1 name=days required value="{{t.days}}"></label><label>قیمت به تومان<input type=number min=1 name=price required value="{{t.price}}"></label><button>ذخیره بسته</button></form>{% endmacro %}
+{% macro upload() %}<input name=tracking placeholder="شماره پیگیری" required><input type=file name=image accept="image/png,image/jpeg,image/webp" required><button>ثبت رسید</button>{% endmacro %}
+{% for msg in get_flashed_messages() %}<aside>{{msg}}</aside>{% endfor %}
+{% if page=='login' %}
+<div class="loginbox"><div class="splash">{{logo()}}<div class="orbit"><div> <svg viewBox="0 0 100 100"><path d="M50 5 87 20V50Q85 79 50 95 15 79 13 50V20Z" fill="#42e5c4"/><path d="M30 48 45 63 72 35" fill="none" stroke="#0a2945" stroke-width="9" stroke-linecap="round"/></svg></div></div><h2>مرکز مدیریت Behno-VPN</h2><p>حساب‌ها، سفارش‌ها و وضعیت شبکه</p></div><article class=auth><h1>ورود به پنل</h1><p>با حساب مدیر وارد شوید.</p><form method=post>{{csrf()}}<label>نام کاربری<input name=name placeholder="نام کاربری" dir=ltr required autocomplete=username></label><label>رمز عبور<input name=password type=password dir=ltr required placeholder="رمز عبور" autocomplete=current-password></label><button>ورود به پنل ←</button></form></article></div>
+{% elif page=='payment' %}<article class="checkout">
+<div class="row spread"><strong dir=ltr>Behno-VPN🚀</strong><small>پرداخت بانکی</small></div>
+{% if o %}
+<div class="row spread"><h1>سفارش #{{o.id}}</h1><span class="tag">{{'تمدید' if o.account else 'اشتراک جدید'}}</span></div>
+<section class="service"><h2>{{o.title}}</h2><p>{{o.gb}} گیگابایت • {{o.days}} روز {% if o.account %} • {{o.account}}{% endif %}</p>
+<small>{{'مبلغ نهایی پس از تخفیف' if o.coupon else 'مبلغ نهایی'}}</small>
+<div class="amount"><b dir=ltr>{{'{:,}'.format(rial)}}</b> ریال</div><small>{{'{:,}'.format(o.price|int)}} تومان</small></section>
+{% if o.state!='pending' or o.tracking %}
+<section class="result"><h2>{% if o.state=='approved' %}✓ سفارش تأیید شد{% elif o.state=='pending' %}✓ رسید ثبت شد{% else %}این سفارش بسته شده است{% endif %}</h2>
+<p>{% if o.state=='approved' %}اشتراک شما فعال شد. لینک و QR را از بخش حساب‌ها در ربات بگیرید.{% elif o.state=='pending' %}سفارش در انتظار بررسی مدیر است. دوباره پرداخت نکنید.{% else %}برای پیگیری با پشتیبانی تماس بگیرید.{% endif %}</p></section>
+{% if o.state=='pending' %}<form method=post id=statusForm>{{csrf()}}<input type=hidden name=key value="{{key}}"><button>بررسی وضعیت سفارش</button></form>{% endif %}
+{% else %}
+<section class="bankCard"><div class="row spread"><span>کارت مقصد</span><i></i></div>
+<b dir=ltr>{{bank.card|batch(4)|map('join')|join(' ')}}</b>
+<div>{{bank.holder}}</div><div class="iban">شماره شبا <bdi dir=ltr>{{bank.iban}}</bdi></div></section>
+<div class="copyRow"><button type=button data-clip="{{rial}}">کپی مبلغ به ریال</button><button type=button data-clip="{{bank.card}}">کپی شماره کارت</button></div>
+<p class=guide>نام صاحب کارت و مبلغ را در برنامهٔ بانک بررسی کنید. اگر قبلاً پرداخت کرده‌اید فقط رسید را ثبت کنید.</p>
+<details class=paid {% if error %}open{% endif %}><summary>پرداخت کردم</summary>
+{% if error %}<p role=alert>{{error}}</p>{% endif %}
+<form method=post id="receipt" enctype="multipart/form-data">{{csrf()}}<input type=hidden name=key value="{{key}}"><input type=hidden name=submit_receipt value=1>
+<label>شماره پیگیری<input name=tracking inputmode=numeric dir=ltr minlength=5 maxlength=32 required autocomplete=off></label>
+<label>تصویر رسید<input type=file name=image accept="image/png,image/jpeg,image/webp" required></label>
+<small>تا ۴ مگابایت، JPG، PNG یا WebP. اطلاعات حساس کارت مبدأ را بپوشانید.</small>
+<img id="preview" alt="پیش‌نمایش رسید" hidden>
+<button>ارسال رسید برای بررسی</button><small>اشتراک پس از تأیید مدیر فعال می‌شود.</small>
+</form></details>
+{% endif %}
+{% else %}
+<h1>مشاهدهٔ سفارش</h1><p>لینک خصوصی پرداخت را باز کنید یا آن را اینجا قرار دهید.</p>
+<form method=post id=openInvoice>{{csrf()}}<input type=text name=key placeholder="لینک یا کد خصوصی" dir=ltr required autocomplete=off><button>نمایش جزئیات پرداخت</button></form>
+{% endif %}</article>
+{% else %}
+{% set tabs=[('home','نمای کلی'),('users','حساب‌ها'),('plans','بسته‌ها'),('codes','کد تخفیف'),('orders','سفارش‌ها'),('bot','ربات و تنظیمات')] %}
+<nav>{{logo()}}<div class=links>{% for k,t in tabs %}<a class="{{'on' if page==k}}" href="/?p={{k}}">{{ico(k)}}{{t}}</a>{% endfor %}</div><div class=server><small>سرور Behno-VPN</small><div dir=ltr>{{ bridge_host }}</div></div></nav>
+<main><header><div class="row"><b id="health" class="pill">{{'سرور فعال' if online else 'آمار قدیمی'}}</b><small>پنل مدیریت</small></div>{{btn('logout','خروج ↗')}}</header>{% if page!='home' %}<h1>{{dict(tabs).get(page,'')}}</h1>{% endif %}
+{% if secret %}<aside>کد خصوصی را کپی کنید. بعد از بارگذاری مجدد نمایش داده نمی‌شود.<code>{{secret}}</code></aside>{% endif %}
+{% if page=='home' %}<section class="headline"><div><h1>نمای کلی سرور</h1><small id="fresh">در حال دریافت داده‌ها…</small></div>
+<div class="period" aria-label="بازه نمودارها">{% for seconds,label in [(900,'۱۵ دقیقه'),(3600,'۱ ساعت'),(21600,'۶ ساعت'),(86400,'۲۴ ساعت'),(604800,'۷ روز')] %}<button type="button" data-span="{{seconds}}" aria-pressed="{{'true' if seconds==3600 else 'false'}}">{{label}}</button>{% endfor %}</div></section>
+<div class="pulse row spread"><span id="stream">همگام‌سازی…</span><span id="alarm">هشدار منابع در ۹۰٪</span><button id="now">↻ به‌روزرسانی</button></div><div class="tiles">{% for id,label,icon in [('cpu','پردازنده','cpu'),('ram','حافظهٔ رم','ram'),('disk','فضای دیسک','disk'),('sessions','نشست‌های فعال','users')] %}
+<article class="tile {{id}}"><div class="row"><i>{{ico(icon)}}</i>{{label}}</div><strong id="{{id}}" dir=ltr>—</strong><small id="{{id}}sub">…</small><div class="meter"><div id="{{id}}bar"></div></div></article>{% endfor %}</div>
+<div class="plots">
+<article><div class="row spread"><h2>ترافیک شبکه</h2><span class="tag" dir=ltr>eth0 · Mbps</span></div>
+<div class="legend"><span>دریافت <b id="rx" dir=ltr></b></span><span>ارسال <b id="tx" dir=ltr></b></span></div><div class="plot"><canvas aria-label="سرعت دریافت و ارسال سرور" id="network"></canvas><output></output></div><div class="row spread totals"><small>از روشن شدن سرور</small><b dir=ltr id="sum"></b></div></article>
+<article><h2>مصرف منابع</h2><div class="legend"><span>پردازنده</span><span>رم</span></div><div class="plot"><canvas aria-label="درصد مصرف پردازنده و رم" id="resources"></canvas><output></output></div><div class="row spread totals"><small>بار سیستم در ۱، ۵ و ۱۵ دقیقه</small><b dir=ltr id="load"></b></div></article></div>
+<div class="facts">{% for id,title in [('uptime','زمان روشن بودن'),('loss','خطا / بستهٔ حذف‌شده'),('swap','حافظهٔ Swap'),('pending','سفارش باز')] %}<div>{{title}}<b id="{{id}}">—</b></div>{% endfor %}</div>
+<div class="plots"><article><div class="row spread"><h2>ترافیک هفت روز اخیر Behno-VPN</h2><small>روزهای سرور • UTC</small></div><div class="legend"><span>دانلود کاربران</span><span>آپلود کاربران</span></div><div id="week"></div></article><article><h2>پرمصرف‌ترین حساب‌های امروز</h2><p class="hint">سهم از مجموع مصرف روزانه</p><div id="rank"></div></article></div><article><div class="row spread"><h2>مصرف حساب‌ها</h2><a href="/?p=users">مدیریت حساب‌ها ←</a></div>
+<div class="scroll"><table><thead><tr>{% for label in ['حساب','نشست','امروز','مصرف کل','باقی‌مانده','ارسال / دریافت'] %}<th>{{label}}</th>{% endfor %}</tr></thead><tbody id="body"></tbody></table></div></article>
+<div class="row status"><span id="bridge">Behno-VPN</span><span id="wg">WireGuard</span><span id="tg">تلگرام</span></div>
+<p class="hint">سرعت شبکه شامل همهٔ سرویس‌های سرور است. مصرف حساب‌ها فقط ترافیک ثبت‌شده در Behno-VPN را نشان می‌دهد. زمان نمودارها به وقت تهران است.</p>
+<script defer src="/static/dashboard.js?v=6"></script>{% endif %}{% if page=='users' %}<section class="acctHead row spread"><div><small id="fresh">در حال دریافت آمار…</small></div><button data-open="create">＋ ساخت حساب</button></section>
+<div class="accountCounts">{% for k,title in [('all','کل حساب‌ها'),('online','آنلاین'),('near','رو به پایان'),('blocked','متوقف یا تمام‌شده')] %}<button data-filter="{{k}}" aria-pressed="{{'true' if k=='all' else 'false'}}"><span>{{title}}</span><b id="num{{k}}">—</b></button>{% endfor %}</div>
+<div class="tools row spread"><input type=search id=search placeholder="جست‌وجوی نام حساب…" aria-label="جست‌وجوی حساب"><select id=sort aria-label="مرتب‌سازی"><option value=name>نام حساب</option><option value=used>بیشترین مصرف</option><option value=until>نزدیک‌ترین انقضا</option></select></div>
+<p id="none" hidden>حسابی با این مشخصات پیدا نشد.</p>
+<div id="cards">{% for n,u in users.items() %}
+<article class="ac" data-n="{{n}}">
+<div class="row spread"><div class="identity"><i>{{n[:1]|upper}}</i><div><h2 dir=ltr>{{n}}</h2><small data-key=seen>…</small></div></div><span class="state" data-key=status>…</span></div>
+<div class="row spread quota"><span>مصرف کل</span><b dir=ltr data-key=quota>—</b></div>
+<div class="meter"><div></div></div>
+<div class="row spread caption"><small data-key=left></small><small data-key=pct></small></div>
+<div class="acInfo">{% for k,t in [('today','مصرف امروز'),('end','اعتبار'),('speed','↓ دریافت / ↑ ارسال'),('devices','دستگاه فعال')] %}<div><small>{{t}}</small><b data-key="{{k}}">—</b></div>{% endfor %}</div>
+<div class="actions"><button data-open="edit{{loop.index}}">ویرایش و حذف</button><button class=soft data-copy>کپی لینک</button><button class=soft data-open="qr{{loop.index}}">QR</button></div>
+</article>
+{% endfor %}</div>
+{% for n,u in users.items() %}
+<dialog id="qr{{loop.index}}"><div class="row spread"><h2>کانفیگ {{n}}</h2><button class="close" aria-label="بستن">×</button></div><img class="qrImage" alt="QR VLESS" data-src="/qr/{{n|urlencode}}"><p>این کد خصوصی است. فقط به صاحب حساب بدهید.</p><a download="{{n}}-vless.png" href="/qr/{{n|urlencode}}">دانلود تصویر QR</a></dialog>
+<dialog id="edit{{loop.index}}"><div class="row spread"><h2>مدیریت {{n}}</h2><button class="close" aria-label="بستن">×</button></div>
+<p class=limits>سقف فعلی {{u.get('quota_gb') or 'نامحدود'}} {{'GB' if u.get('quota_gb') else ''}} • پایان {{u.get('expires') or 'نامحدود'}}</p>
+<form method=post action=/do>{{fields('edit','',n)}}<label>سقف کل (GB)<input name=gb type=number min=0 max=100000 placeholder="بدون تغییر"></label><label>روز از امروز<input name=days type=number min=0 max=3650 placeholder="بدون تغییر"></label><small>صفر برای نامحدود کردن است. تغییر سقف مصرف قبلی را پاک نمی‌کند.</small><button>ذخیره تغییرات</button></form>
+<hr><h3>اتصال تلگرام</h3><p>{{owners.get(n,'متصل نیست')}}</p>{% if n in owners %}{{btn('unlink','قطع اتصال تلگرام','',n)}}{% else %}{{btn('issue','کد اتصال ۱۵ دقیقه‌ای','',n)}}{% endif %}
+<details><summary>وضعیت و بازنشانی حساب</summary>{{btn('toggle','غیرفعال کردن' if u.get('enabled',True) else 'فعال کردن','',n)}}<form method=post action=/do>{{fields('reset','',n)}}<label class=row><input type=checkbox name=confirm value=yes required>صفر کردن مصرف را تأیید می‌کنم</label><button class=red>بازنشانی مصرف</button></form></details>
+<details><summary>حذف حساب</summary>
+<form method=post action=/do>{{fields('delete','',n)}}<label>برای حذف حساب و قطع ارتباط تلگرام، نام {{n}} را دقیق وارد کنید<input name=verify required autocomplete=off dir=ltr></label><button class=red>حذف دائمی حساب</button></form></details></dialog>
+{% endfor %}
+<dialog id=create><div class="row spread"><h2>ساخت حساب</h2><button class=close aria-label="بستن">×</button></div>
+<form method=post action=/do>{{csrf()}}<input type=hidden name=action value=create><input type=hidden name=page value=users><label>نام کاربری انگلیسی<input name=name required minlength=2 maxlength=31 dir=ltr pattern="[a-zA-Z0-9_][a-zA-Z0-9_\-]{1,30}" placeholder="username"></label><label>حجم (GB)<input name=gb type=number min=0 max=100000 required></label><label>مدت (روز)<input name=days type=number min=0 max=3650 required></label><small>برای حجم یا زمان نامحدود عدد صفر را وارد کنید.</small><button>ایجاد حساب</button></form></dialog>
+<dialog id=copybox><button class=close aria-label="بستن">×</button><p>لینک خصوصی را کپی کنید</p><input dir=ltr readonly id=rawlink></dialog>
+<script defer src="/static/accounts.js?v=9"></script>{% elif page=='plans' %}<article><h2>بستهٔ جدید</h2>{{bundle()}}</article>{% for t in plans %}<article>{{bundle(t)}}{{btn('toggleplan','توقف فروش' if t.active else 'نمایش در ربات',t.id)}}</article>{% endfor %}
+{% elif page=='codes' %}<article><h2>تخفیف درصدی</h2><p>هر شناسه یک بار. ثبت دوبارهٔ کد، شرایط آن را به‌روز می‌کند.</p><form method=post action=/do>{{fields('discount')}}<input name=code placeholder="کد انگلیسی" required><input name=pct type=number min=1 max=100 placeholder="درصد" required><input name=cap type=number min=1 placeholder="تعداد کل" required><input name=days type=number min=1 placeholder="روز اعتبار" required><button>ذخیره</button></form></article>
+{% for x in discounts %}<article>{{x.code}} • {{x.pct}}٪ • {{x.cap}} بار • تا {{x.ends}}{{btn('togglecode','خاموش' if x.active else 'فعال',x.code)}}</article>{% endfor %}
+{% elif page=='orders' %}<h2>سفارش‌های اخیر</h2><p>برای کارت‌به‌کارت ابتدا اطلاعات کارت را در تنظیمات ثبت کنید. پیام آماده را کپی کرده و خصوصی به خریدار بدهید. تأیید را فقط پس از تطبیق با گردش حساب انجام دهید.</p>
+{% for o in orders %}<article><h3>#{{o.id}} • {{o.title}} • {{state(o.state)}}</h3>
+<p>تلگرام {{o.chat}} • {{o.gb}} GB • {{o.days}} روز • {{o.price}} تومان • {{o.created}} UTC • {{o.coupon}} {{o.account or ''}}</p>
+{% if o.receipt %}<a href="/receipt/{{o.id}}" target=_blank>مشاهده رسید {{'تلگرام' if o.tracking.startswith('img:') else o.tracking}}</a>{% endif %}
+{% if o.state=='pending' %}
+{% if not o.tracking and o.price|int>0 %}{% set bill=invoice(o,bank) %}{% if bill %}<section class="bill"><h3>پیام آماده برای مشتری</h3><pre id="msg{{o.id}}">{{bill.message}}</pre><div class=row><button type=button data-source="msg{{o.id}}">کپی پیام مشتری</button><button type=button class=soft data-clip="{{bill.url}}">کپی لینک خصوصی</button><a target="_blank" rel="noopener noreferrer" href="{{bill.url}}">مشاهده فاکتور ↗</a></div></section>
+{% else %}<a href="/?p=bot#bank">ابتدا اطلاعات بانکی را وارد کنید ←</a>{% endif %}<form method=post action=/do enctype="multipart/form-data">{{fields('upload',o.id)}}{{upload()}}</form>
+{% else %}<form method=post action=/do>{{fields('approve',o.id)}}<input name=confirm type=checkbox value=yes required>اطلاعات را بررسی کردم<button>تأیید و فعال‌سازی</button></form>{% endif %}
+<form method=post action=/do>{{fields('reject',o.id)}}<input type=checkbox name=confirm value=yes required>تأیید رد سفارش<button class=red>رد</button></form>
+{% endif %}</article>{% else %}<article>هنوز سفارشی ثبت نشده است.</article>{% endfor %}
+{% elif page=='bot' %}
+<article><h2>ربات تلگرام</h2><p>{{get('bot') or 'هنوز به تلگرام متصل نیست'}} • مدیر: {{get('admin') or 'تعیین نشده'}} • {{get('health') or 'منتظر توکن'}}</p>
+<form action=/do method=post>{{fields('token')}}<input type=password name=token required autocomplete=off placeholder="توکن BotFather"><button>اتصال ربات</button></form>
+<p>بعد از اتصال، دکمهٔ زیر را بزنید و دستور نمایش‌داده‌شده را در گفتگوی خصوصی ربات خودتان بفرستید. کد ۱۵ دقیقه معتبر است و دسترسی مدیر می‌دهد.</p>
+{{btn('issue','ساخت کد مدیر تلگرام','','@admin')}}{{btn('unlink','لغو دسترسی مدیر تلگرام','','@admin')}}</article>
+<article id="bank"><div class="row spread"><h2>اطلاعات کارت‌به‌کارت</h2><span class=tag>{{'ثبت شده' if bank else 'تکمیل نشده'}}</span></div>
+<p>این مشخصات فقط برای صاحب لینک خصوصی نمایش داده می‌شود. تغییر اطلاعات بانکی، لینک‌های قبلی را نامعتبر می‌کند.</p>
+<form method=post action=/do>{{fields('card')}}
+<label>نام صاحب کارت<input name=holder autocomplete=off required maxlength=80 value="{{bank.holder|default('')}}" placeholder="نام و نام خانوادگی"></label>
+<label>شماره کارت<input name=card dir=ltr inputmode=numeric required autocomplete=off maxlength=23 placeholder="0000 0000 0000 0000" value="{{bank.card|default('')}}"></label>
+<label>شماره شبا<input name=iban dir=ltr required autocomplete=off maxlength=36 placeholder="IR + 24 digits" value="{{bank.iban|default('')}}"></label><button>ذخیره اطلاعات بانکی</button></form>
+<small>اعداد فارسی و انگلیسی پذیرفته می‌شوند. نام صاحب کارت را با اطلاعات بانک تطبیق دهید.</small></article>
+<article><h2>تغییر رمز مدیر</h2><form method=post action=/do>{{fields('password')}}<input name=old type=password placeholder="رمز فعلی" required><input name=new type=password minlength=12 placeholder="رمز جدید" required><button>تغییر و خروج</button></form></article>{% endif %}
+{% endif %}</html></main></body></html>
