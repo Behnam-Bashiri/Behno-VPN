@@ -5,8 +5,8 @@
     "android": {
       "name": "Behno-VPN-android-1.0.0.apk",
       "version": "1.0.0",
-      "sha256": "0e191d821a4a4160db1d69ae59b5dab73f20c0cb43aa7303e6caa59974b437fe",
-      "size": 54339772
+      "sha256": "597349df7c8f17908307b737aad1a1004e08b3c7f9055a9d7c0fff45eb21ab4a",
+      "size": 54339766
     },
     "windows": {
       "name": "Behno-VPN-windows-1.0.1.zip",

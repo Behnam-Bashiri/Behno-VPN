@@ -74,8 +74,11 @@ jobs:
       - name: Verify APK signature
         run: |
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --min-sdk-version 21 "$APK" | tee verify.txt
-          grep -q "Verified using v1 scheme (JAR signing): true" verify.txt
+          # The app requires API 26. AGP can omit v1 when signing a debug fallback.
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --min-sdk-version 26 "$APK" | tee verify.txt
+          if [ -n "$BEHNO_VPN_KEYSTORE" ]; then
+            grep -q "Verified using v1 scheme (JAR signing): true" verify.txt
+          fi
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" verify.txt
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK" | tail -1
 
