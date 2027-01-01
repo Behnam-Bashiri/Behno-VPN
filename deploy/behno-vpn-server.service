@@ -1,0 +1,23 @@
+[Unit]
+Description=Behno-VPN Bridge for Ubuntu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=behno-vpn-bridge
+WorkingDirectory=/opt/behno-vpn-server
+ExecStart=/usr/bin/python3 -m behno_vpn_bridge.server --config /var/lib/behno-vpn-bridge/bridge_server.json
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/behno-vpn-bridge
+UMask=0077
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

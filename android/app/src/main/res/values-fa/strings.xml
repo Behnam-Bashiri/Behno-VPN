@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tapik VPN</string>
+    <string name="app_name">Behno-VPN</string>
     <string name="connect">اتصال</string>
     <string name="disconnect">قطع اتصال</string>
     <string name="add_profile">افزودن بریج</string>
@@ -23,7 +23,7 @@
     <string name="status_connected">متصل</string>
     <string name="status_error">خطا</string>
     <string name="always_on">مسدود کردن اتصال بدون VPN</string>
-    <string name="always_on_help">برای جلوگیری کامل از نشت، در تنظیمات VPN روی چرخ‌دندهٔ کنار Tapik VPN بزنید و «VPN همیشه روشن» و «مسدود کردن اتصال‌های بدون VPN» را فعال کنید.</string>
+    <string name="always_on_help">برای جلوگیری کامل از نشت، در تنظیمات VPN روی چرخ‌دندهٔ کنار Behno-VPN بزنید و «VPN همیشه روشن» و «مسدود کردن اتصال‌های بدون VPN» را فعال کنید.</string>
     <string name="location">موقعیت خروجی</string>
     <string name="check_location">بررسی</string>
     <string name="log">لاگ</string>
@@ -55,7 +55,7 @@
     <string name="later">بعداً</string>
     <string name="downloading">در حال دانلود… %1$d%%</string>
     <string name="up_to_date">آخرین نسخه را دارید (%1$s).</string>
-    <string name="allow_installs">به Tapik VPN اجازهٔ نصب برنامه بدهید و دوباره به‌روزرسانی را بزنید.</string>
+    <string name="allow_installs">به Behno-VPN اجازهٔ نصب برنامه بدهید و دوباره به‌روزرسانی را بزنید.</string>
     <string name="version_label">نسخهٔ %1$s</string>
     <string name="connected_for">متصل · %1$s</string>
     <string name="copied">کپی شد</string>
@@ -89,9 +89,9 @@
     <string name="share_password">رمز (اختیاری)</string>
     <string name="import_link">وارد کردن لینک vless:// / trojan:// یا کانفیگ وایرگارد از کلیپ‌بورد</string>
     <string name="transport">پروتکل</string>
-    <string name="transport_tapik">بریج Tapik (پیشنهادی)</string>
-    <string name="transport_vless">بریج Tapik با VLESS</string>
-    <string name="transport_trojan">بریج Tapik با Trojan</string>
+    <string name="transport_behno_vpn">بریج Behno-VPN (پیشنهادی)</string>
+    <string name="transport_vless">بریج Behno-VPN با VLESS</string>
+    <string name="transport_trojan">بریج Behno-VPN با Trojan</string>
     <string name="transport_vless_link">سرور VLESS (UUID در فیلد رمز)</string>
     <string name="transport_trojan_link">سرور Trojan (رمز)</string>
     <string name="link_imported">لینک وارد شد. فیلدها را بررسی و ذخیره کنید.</string>

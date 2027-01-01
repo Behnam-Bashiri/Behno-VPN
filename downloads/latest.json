@@ -3,28 +3,28 @@
   "notes": "Bridge 1.0.1: the panel no longer reports a newer server after a client-only release. Linux 1.0.1: the kill switch stays up between a crash and the reconnect. Windows 1.0.1: Whole system mode connects with Anti-Leak or Kill Switch on, and sing-box no longer stays running.",
   "files": {
     "android": {
-      "name": "TapikVPN-android-1.0.0.apk",
+      "name": "Behno-VPN-android-1.0.0.apk",
       "version": "1.0.0",
       "sha256": "0e191d821a4a4160db1d69ae59b5dab73f20c0cb43aa7303e6caa59974b437fe",
       "size": 54339772
     },
     "windows": {
-      "name": "TapikVPN-windows-1.0.1.zip",
+      "name": "Behno-VPN-windows-1.0.1.zip",
       "version": "1.0.1",
-      "sha256": "cf8a057b9b68f18f9727b7ae97c69e1411a41901df9bbc0b765ccc8571b3b7db",
-      "size": 457004
+      "sha256": "87cc70d04ae4887a6dfc647ac2697dfef597bcd4a0251ca7ddad1ef577e69c65",
+      "size": 461154
     },
     "server": {
-      "name": "TapikBridge-server-1.0.1.zip",
+      "name": "BehnoBridge-server-1.0.1.zip",
       "version": "1.0.1",
-      "sha256": "9980d18371f69a517f8ec074c55b33456aa0b936410c77247ec16c1a27068783",
-      "size": 422937
+      "sha256": "05613cb6065cb66f53aef446b678defc030a0eeb7808f3793e96640f811167b4",
+      "size": 425564
     },
     "linux": {
-      "name": "TapikVPN-linux-1.0.1.zip",
+      "name": "Behno-VPN-linux-1.0.1.zip",
       "version": "1.0.1",
-      "sha256": "0766ce041cc7c7fabcd23bbd1694bab91d1bfac1af68fa729d14af235a7e07a9",
-      "size": 290211
+      "sha256": "021c0c09b811feecd57e3013c3494053a1642e884737fa94306987ee4a7e978f",
+      "size": 290770
     }
   }
 }

@@ -1,4 +1,4 @@
-name: Tapik
+name: BehnoVPN
 options:
   deploymentTarget:
     iOS: "16.0"
@@ -8,13 +8,13 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    TAP_SERVICE: org.example.tapik
+    TAP_SERVICE: org.example.behno-vpn
     CODE_SIGN_ENTITLEMENTS: VPN.entitlements
     TARGETED_DEVICE_FAMILY: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     SUPPORTED_PLATFORMS: iphoneos
 targets:
-  Tapik:
+  BehnoVPN:
     type: application
     platform: iOS
     sources: [App]
@@ -24,7 +24,7 @@ targets:
       path: Generated/App.plist
       properties:
         UILaunchScreen: {}
-        CFBundleDisplayName: Tapik
+        CFBundleDisplayName: Behno-VPN
     dependencies:
       - target: Tunnel
         embed: true
@@ -51,7 +51,7 @@ targets:
     dependencies:
       - package: WireGuardKit
 schemes:
-  Tapik:
+  BehnoVPN:
     build:
       targets:
-        Tapik: all
+        BehnoVPN: all

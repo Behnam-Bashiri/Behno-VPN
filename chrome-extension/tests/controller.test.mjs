@@ -49,7 +49,7 @@ test('enable persists always-on state, mandatory proxy and privacy guards',async
   assert.equal((await api.proxy.settings.get()).value.pacScript.mandatory,true);
   assert.equal((await api.privacy.network.webRTCIPHandlingPolicy.get()).value,'disable_non_proxied_udp');
   assert.equal((await api.privacy.network.networkPredictionEnabled.get()).value,false);
-  assert.equal(api.scripts.get('tapik-webrtc').runAt,'document_start');
+  assert.equal(api.scripts.get('behno-vpn-webrtc').runAt,'document_start');
   assert.equal((await c.publicState()).status.phase,'connected');
 });
 test('failed health check retains mandatory proxy, no clear or direct fallback',async()=>{

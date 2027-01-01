@@ -1,29 +1,29 @@
 <div dir="rtl">
 
-# کلاینت لینوکس Tapik VPN (نشتی صفر برای هوش مصنوعی)
+# کلاینت لینوکس Behno-VPN (نشتی صفر برای هوش مصنوعی)
 
 [← بازگشت به صفحهٔ اصلی](../README.md) · [راهنمای کامل نصب و استفاده](linux-guide.md)
 
-کلاینت خط فرمان برای لینوکس (systemd یا بدون آن). با Tapik Bridge 0.9.5 به بالا کار می‌کند و مثل کلاینت ویندوز، یک SOCKS5 محلی را با sing-box در حالت TUN قرار می‌دهد. پیش‌فرض، فقط **هوش مصنوعی** (ChatGPT، Claude، Gemini، Copilot و ...) از بریج می‌رود؛ حالت `full` کل دستگاه را می‌برد.
+کلاینت خط فرمان برای لینوکس (systemd یا بدون آن). با Behno-VPN Bridge 0.9.5 به بالا کار می‌کند و مثل کلاینت ویندوز، یک SOCKS5 محلی را با sing-box در حالت TUN قرار می‌دهد. پیش‌فرض، فقط **هوش مصنوعی** (ChatGPT، Claude، Gemini، Copilot و ...) از بریج می‌رود؛ حالت `full` کل دستگاه را می‌برد.
 
 ## نصب و اجرا
 
-نیازمندی‌ها: root، Python 3.10+، `python3-cryptography`، `nftables`. sing-box 1.12.25 با SHA-256 ثابت خودکار دانلود می‌شود (یا از `PATH` / `/opt/tapikvpn/bin` برداشته می‌شود).
+نیازمندی‌ها: root، Python 3.10+، `python3-cryptography`، `nftables`. sing-box 1.12.25 با SHA-256 ثابت خودکار دانلود می‌شود (یا از `PATH` / `/opt/behno-vpn/bin` برداشته می‌شود).
 
 ```sh
 sudo sh install_linux.sh
-sudo nano /etc/tapikvpn/profile.json     # server, port, username, password
-sudo tapik-linux dry-run --print         # فقط نمایش تنظیمات تولیدشده
-sudo tapik-linux connect                 # پیش‌زمینه؛ یا systemctl enable --now tapik-linux
-sudo tapik-linux leaktest                # آزمایش نشتی
-sudo tapik-linux disconnect              # قطع، برداشتن قفل، بازگرداندن DNS
+sudo nano /etc/behno-vpn/profile.json     # server, port, username, password
+sudo behno-vpn-linux dry-run --print         # فقط نمایش تنظیمات تولیدشده
+sudo behno-vpn-linux connect                 # پیش‌زمینه؛ یا systemctl enable --now behno-vpn-linux
+sudo behno-vpn-linux leaktest                # آزمایش نشتی
+sudo behno-vpn-linux disconnect              # قطع، برداشتن قفل، بازگرداندن DNS
 ```
 
-پروفایل (`0600`): `mode` (`services` پیش‌فرض یا `full`)، `services` (پیش‌فرض `["ai"]`؛ `telegram`، `meta`، `youtube`، `x`)، `custom` (دامنه یا CIDR)، `allow_lan`، `block_quic`، `tls`/`domain`/`sni`/`path` مثل کلاینت ویندوز. رمز را می‌توان با `TAPIK_BRIDGE_PASSWORD` داد. گواهی بریج بدون دامنه با pin ذخیره می‌شود (TOFU)، با دامنه باید معتبر باشد.
+پروفایل (`0600`): `mode` (`services` پیش‌فرض یا `full`)، `services` (پیش‌فرض `["ai"]`؛ `telegram`، `meta`، `youtube`، `x`)، `custom` (دامنه یا CIDR)، `allow_lan`، `block_quic`، `tls`/`domain`/`sni`/`path` مثل کلاینت ویندوز. رمز را می‌توان با `BEHNO_VPN_BRIDGE_PASSWORD` داد. گواهی بریج بدون دامنه با pin ذخیره می‌شود (TOFU)، با دامنه باید معتبر باشد.
 
 ## چه چیزی نشت نمی‌کند
 
-1. **قفل قبل از تونل:** جدول `inet tapik_ks` در nftables پیش از بالا آمدن تونل نصب می‌شود. فقط loopback، تونل، خود بریج، DHCP/ND (و در صورت `allow_lan` شبکهٔ محلی) رد می‌شود.
+1. **قفل قبل از تونل:** جدول `inet behno_vpn_ks` در nftables پیش از بالا آمدن تونل نصب می‌شود. فقط loopback، تونل، خود بریج، DHCP/ND (و در صورت `allow_lan` شبکهٔ محلی) رد می‌شود.
 2. **DNS:** resolver سیستم (systemd-resolved با `~.` روی لینک تونل، یا `/etc/resolv.conf`) به تونل اشاره می‌کند. DNS ساده (پورت ۵۳ و ۸۵۳) بیرون از تونل drop می‌شود؛ برنامه‌ای که مستقیم به `8.8.8.8` کوئری بزند، جواب را از تونل می‌گیرد. نام‌های انتخاب‌شده FakeIP می‌گیرند و **خود بریج** resolve می‌کند؛ هرگز محلی.
 3. **IPv6:** اگر بریج IPv6 ندارد، IPv6 در sing-box رد و در nftables drop می‌شود. رکوردهای AAAA/HTTPS/SVCB (راهنمای آدرس و ECH) برای نام‌های محافظت‌شده خالی جواب داده می‌شود.
 4. **QUIC** رد می‌شود (مرورگر به TCP برمی‌گردد و از تونل می‌رود).
@@ -41,6 +41,6 @@ sudo tapik-linux disconnect              # قطع، برداشتن قفل، با
 ## وضعیت اعتبارسنجی
 
 - تست‌های واحد روی تنظیمات sing-box و ruleset، `sing-box check` روی هر ترکیب mode/IPv6، `nft -c`، اجرای واقعی سیاست DNS در sing-box (A→FakeIP، AAAA/HTTPS خالی)، و چرخهٔ DNS guard/بازیابی: در `tests/test_linux_client.py`.
-- اجرای کامل با TUN و بریج واقعی و `tapik-linux leaktest` روی ماشین لینوکس واقعی هنوز انجام نشده؛ محیط ساخت این نسخه TUN را پشتیبانی نمی‌کند. تا آن آزمایش ادعای «نشتی صفر» تأیید‌نشده است. `leaktest` را روی شبکهٔ خودتان اجرا کنید.
+- اجرای کامل با TUN و بریج واقعی و `behno-vpn-linux leaktest` روی ماشین لینوکس واقعی هنوز انجام نشده؛ محیط ساخت این نسخه TUN را پشتیبانی نمی‌کند. تا آن آزمایش ادعای «نشتی صفر» تأیید‌نشده است. `leaktest` را روی شبکهٔ خودتان اجرا کنید.
 
 </div>

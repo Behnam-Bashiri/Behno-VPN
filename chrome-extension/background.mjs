@@ -31,7 +31,7 @@ const restore = () => controller.run(async () => {
 }).catch(report);
 chrome.runtime.onStartup.addListener(restore);
 chrome.runtime.onInstalled.addListener(restore);
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'tapik-maintain') restore(); });
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'behno-vpn-maintain') restore(); });
 chrome.proxy.settings.onChange.addListener(() => {
   // Reads actual settings; writes only when they differ, avoiding an onChange loop.
   controller.run(async () => { await ready; await controller.maintain(false); }).catch(report);

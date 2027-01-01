@@ -1,4 +1,4 @@
-"""Local-only TLS origin and real Tapik Bridge for browser integration tests."""
+"""Local-only TLS origin and real Behno-VPN Bridge for browser integration tests."""
 import asyncio
 import base64
 import functools
@@ -10,8 +10,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tapik_bridge.server import BridgeServer, generate_cert, build_ssl_context
-from tapik_bridge.client import BridgeClient
+from behno_vpn_bridge.server import BridgeServer, generate_cert, build_ssl_context
+from behno_vpn_bridge.client import BridgeClient
 
 
 async def main():

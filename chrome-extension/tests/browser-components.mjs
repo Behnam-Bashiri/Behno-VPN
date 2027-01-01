@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const output=process.env.TAPIK_BROWSER_OUTPUT || '/tmp/tapik-chrome-components';
+const output=process.env.BEHNO_VPN_BROWSER_OUTPUT || '/tmp/behno-vpn-chrome-components';
 await mkdir(output,{recursive:true});
 const fixture=spawn(process.env.PYTHON || 'python3',[join(root,'tests/bridge_fixture.py')],{stdio:['pipe','pipe','inherit']});
 const rl=createInterface({input:fixture.stdout}), queued=[], pending=[];
@@ -53,7 +53,7 @@ try{
   await ui.addInitScript(()=>{
     const state={enabled:false,mode:'selected',groups:['ai'],customDomains:[],activeProfileId:'demo-1',
       profiles:[{id:'demo-1',name:'بریج شخصی · اروپا',host:'bridge.example.com',port:443,kind:'https',username:'demo',hasPassword:true},
-        {id:'demo-2',name:'برنامهٔ همراه Tapik',host:'127.0.0.1',port:10808,kind:'socks5-local',username:'',hasPassword:false}],
+        {id:'demo-2',name:'برنامهٔ همراه Behno-VPN',host:'127.0.0.1',port:10808,kind:'socks5-local',username:'',hasPassword:false}],
       status:{phase:'idle',ip:null,message:''},proxyOwned:false};
     globalThis.chrome={runtime:{sendMessage:async msg=>{
       if(msg.type==='enable'){state.enabled=true;state.proxyOwned=true;state.status={phase:'connected',ip:'203.0.113.23',message:''};}
@@ -75,9 +75,9 @@ try{
   await assert.rejects(page.goto(`https://gemini.google.com:${setup.originPort}/after-stop`,{timeout:5000}));
   assert.equal((await request('snapshot')).requests.length,stopped.requests.length);
   const result={success:true,scope:'Browser transport and UI component tests; not installed MV3 extension',
-    cases:['Chrome HTTPS proxy authentication against real Tapik Bridge','Gemini and Google identity target names received by Bridge',
+    cases:['Chrome HTTPS proxy authentication against real Behno-VPN Bridge','Gemini and Google identity target names received by Bridge',
       'Local target DNS unavailable; bridge resolves destination','Origin receives no proxy credentials',
-      'Chrome SOCKS5 through native Tapik helper','WebRTC guard script blocks constructor before page script',
+      'Chrome SOCKS5 through native Behno-VPN helper','WebRTC guard script blocks constructor before page script',
       'Actual options/popup rendering with mocked Chrome messaging','No origin request after proxy shutdown in isolated DNS environment']};
   await writeFile(join(output,'results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
 }finally{

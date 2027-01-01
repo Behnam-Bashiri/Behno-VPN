@@ -24,7 +24,7 @@ class BridgeSetup(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / "bridge_server.json"
             def admin(*args):
-                return subprocess.check_output([sys.executable, "-m", "tapik_bridge.admin",
+                return subprocess.check_output([sys.executable, "-m", "behno_vpn_bridge.admin",
                                                 "--config", str(config), *args], text=True, timeout=15)
 
             port = free_port(socket.SOCK_STREAM)
@@ -36,7 +36,7 @@ class BridgeSetup(unittest.TestCase):
             data = json.loads(config.read_text())
             data.update(listen="127.0.0.1", singbox_path=os.environ["SINGBOX_TEST_BINARY"])
             config.write_text(json.dumps(data))
-            proc = subprocess.Popen([sys.executable, "-m", "tapik_bridge.server", "--config", str(config)])
+            proc = subprocess.Popen([sys.executable, "-m", "behno_vpn_bridge.server", "--config", str(config)])
             try:
                 for _ in range(100):
                     self.assertIsNone(proc.poll())

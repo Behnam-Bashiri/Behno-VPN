@@ -9,14 +9,14 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from tapik_bridge import autoprotocol, tlsfragment  # noqa: E402
-from tapik_bridge.client import BridgeClient  # noqa: E402
+from behno_vpn_bridge import autoprotocol, tlsfragment  # noqa: E402
+from behno_vpn_bridge.client import BridgeClient  # noqa: E402
 from test_bridge_doh import make_cert  # noqa: E402
 
 PROFILES = [
     {"name": "ovpn", "protocol": "OpenVPN", "port": "1194"},
     {"name": "wg", "protocol": "WireGuard", "port": "51820"},
-    {"name": "bridge", "protocol": "Tapik Bridge", "port": "443"},
+    {"name": "bridge", "protocol": "Behno-VPN Bridge", "port": "443"},
     {"name": "hy2", "protocol": "VLESS / Trojan Link", "proxy_link": "hysteria2://x@h:443"},
     {"name": "reality", "protocol": "VLESS / Trojan Link", "proxy_link": "vless://u@h:8443?security=reality"},
     {"name": "tor", "protocol": "Tor Network"},
@@ -55,7 +55,7 @@ class RankTest(unittest.TestCase):
         self.assertIn("rec_split_2", autoprotocol.explain(ranked))
 
     def test_kind_names(self):
-        self.assertEqual(autoprotocol.kind({"protocol": "Tapik Bridge", "bridge_transport": "wireguard"}), "wireguard")
+        self.assertEqual(autoprotocol.kind({"protocol": "Behno-VPN Bridge", "bridge_transport": "wireguard"}), "wireguard")
         self.assertEqual(autoprotocol.kind({"protocol": "L2TP/IPsec"}), "l2tp")
         self.assertEqual(autoprotocol.kind({"protocol": "VLESS / Trojan Link", "proxy_link": "tuic://a@b:1"}), "tuic")
 
@@ -110,7 +110,7 @@ class FragmentTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.first), len(tlsfragment.MODES))
 
     def test_split_first_record(self):
-        from tapik_bridge.diagnose import wire
+        from behno_vpn_bridge.diagnose import wire
         hello = wire.build_client_hello("example.com", rand=lambda n: bytes(n))
         record = wire.tls_record(hello) + b"tail"
         for size in (2, 5):

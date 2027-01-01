@@ -7,8 +7,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tapik_bridge import vpnserver as v  # noqa: E402
-from tapik_bridge.routing import normalize_service_entry  # noqa: E402
+from behno_vpn_bridge import vpnserver as v  # noqa: E402
+from behno_vpn_bridge.routing import normalize_service_entry  # noqa: E402
 
 
 class VpnServerTests(unittest.TestCase):
@@ -83,7 +83,7 @@ class VpnServerTests(unittest.TestCase):
         self.assertIn('auth-user-pass-verify "C:/data/vpn server/auth.bat" via-env', win)
         self.assertIn("dev tun\n", win)
         lin = v.openvpn_server_conf(s, "/d", windows=False)
-        self.assertIn("dev tapik-ovpn", lin)
+        self.assertIn("dev behno-vpn-ovpn", lin)
         self.assertEqual(v.platform_support("openvpn", windows=True), "")
         self.assertIn("Windows", v.platform_support("sstp", windows=True))
         rules = v.firewall_rules(v.settings({"vpn_servers": {"pptp": {"enabled": True}, "l2tp": {"enabled": True}}}),

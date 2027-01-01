@@ -6,14 +6,14 @@
 
 این سند برنامهٔ رسیدن به ۱.۰.۰ است. بخش FilterNet آن از **خواندن مستقیم کد** [v7lthronyx1/filternet](https://github.com/v7lthronyx1/filternet) (commit `ad1d22b`، نسخهٔ ۲.۳.۰، لایسنس MIT، Aiden Azad) نوشته شده، نه از خلاصه. هر کار فایل‌های درگیر، معیار پذیرش و تست دارد.
 
-## ۱. وضعیت فعلی TapikVPN (۲۰۲۶-۱۲-۱۷)
+## ۱. وضعیت فعلی Behno-VPN (۲۰۲۶-۱۲-۱۷)
 
 | مؤلفه | نسخه | فایل‌های اصلی |
 |---|---|---|
-| سرور Bridge (ویندوز/لینوکس) | 0.9.7 | `tapik_bridge/server.py`, `inbounds.py`, `upstream.py`, `admin.py`, `gui.py` |
+| سرور Bridge (ویندوز/لینوکس) | 0.9.7 | `behno_vpn_bridge/server.py`, `inbounds.py`, `upstream.py`, `admin.py`, `gui.py` |
 | کلاینت ویندوز | 0.9.4 | `vpn_client.py` (KillSwitchManager), `windows_network.py` |
-| کلاینت اندروید | 0.8.0 | `android/app/src/main/java/com/tapik/vpn/*.kt` (tun2socks از نوع hev-socks5-tunnel) |
-| کلاینت لینوکس | 0.1.0 (فقط سورس) | `tapik_linux.py`, `linux_client.py`, `linux_network.py` |
+| کلاینت اندروید | 0.8.0 | `android/app/src/main/java/com/behno/vpn/*.kt` (tun2socks از نوع hev-socks5-tunnel) |
+| کلاینت لینوکس | 0.1.0 (فقط سورس) | `behno_vpn_linux.py`, `linux_client.py`, `linux_network.py` |
 | اکستنشن Chrome | 0.2.1 | `chrome-extension/*.mjs` |
 | WireGuard و سرورهای VPN | — | `wireguard.py`, `vpnserver.py`, `gui_vpnservers.py`, `links.py` |
 | آپدیت | — | `github_update.py`, `selfupdate.py`, `GitHubUpdate.kt`, `downloads/latest.json` |
@@ -22,10 +22,10 @@
 نکات واقعی کد:
 
 - `wireguard.py`: `DEFAULT_MTU = 1408`، `DEFAULT_DNS = "1.1.1.1"`، `PersistentKeepalive = 25` ثابت. پورت پیش‌فرض WireGuard ‏51820.
-- `github_update.py` و `GitHubUpdate.kt`: سه mirror ثابت و `TAPIK_UPDATE_URL`؛ mirror سالم ذخیره نمی‌شود و IPv4 اجبار نمی‌شود.
+- `github_update.py` و `GitHubUpdate.kt`: سه mirror ثابت و `BEHNO_VPN_UPDATE_URL`؛ mirror سالم ذخیره نمی‌شود و IPv4 اجبار نمی‌شود.
 - `linux_client.py`: فقط `leaktest` دارد؛ عیب‌یاب و DoH ندارد.
 - اندروید: DNS از `MAPPED_DNS` داخل تونل؛ بیرون آن ۱.۱.۱.۱ و ۸.۸.۸.۸.
-- Tapik فعلاً هیچ مسیر «مستقیم برای ایران» ندارد؛ حالت‌ها «همه» یا «سرویس‌های منتخب» هستند.
+- Behno-VPN فعلاً هیچ مسیر «مستقیم برای ایران» ندارد؛ حالت‌ها «همه» یا «سرویس‌های منتخب» هستند.
 - حدود ۹۹ تست پایتون، تست‌های Chrome و Kotlin، و ۴ workflow در `.github/workflows/`.
 
 ## ۲. بررسی FilterNet
@@ -55,7 +55,7 @@
 
 ### تصمیم دربارهٔ هر بخش
 
-| بخش | تصمیم | مقصد در TapikVPN |
+| بخش | تصمیم | مقصد در Behno-VPN |
 |---|---|---|
 | DNS raw + verdict | بردار و تطبیق | فاز ۱ |
 | پروتکل‌ها/DoT/DoH/QUIC/NTP/پورت‌ها | بردار | فاز ۱ |
@@ -74,7 +74,7 @@
 | `vps_audit` | بردار | فاز ۱۱ |
 | `qr.py` | بردار | فاز ۱۳ |
 | `config_gen`، `server_mgr`، `crypto_pure` | **گزینشی می‌گیریم** (VLESS+Reality، Hysteria2، TUIC، شاید XHTTP): ساخت پیکربندی سرور و لینک کاربر، کلید Reality، تخصیص پورت. نصب‌کنندهٔ مستقل VPS/systemd را نمی‌گیریم چون Bridge خودش پردازه‌ها را مدیریت می‌کند | فاز ۱۲ |
-| TUI و منوی تعاملی | نمی‌گیریم: Tapik پنل و CLI خودش را دارد | — |
+| TUI و منوی تعاملی | نمی‌گیریم: Behno-VPN پنل و CLI خودش را دارد | — |
 | موتور Go | **مستقیم embed نمی‌کنیم**: پورت پایتون/Kotlin/JS؛ خروجی Go فقط مرجع تست (golden) است. اگر تیم بعداً Go را خواست، `SocketProtector` همان الگوی `VpnService.protect` است | — |
 
 > فایل‌های `regions/*.json` فهرست دامنه/IP داخلی **ندارند**. فقط مقصدهای سنجش (آینه‌های Ubuntu، سرعت‌سنج‌ها، یک کوئری DNS مثل `mci.ir`) و `sinkhole_prefixes` و `http_block_signatures` دارند. فهرست مسیریابی داخلی را خودمان می‌سازیم (فاز ۱۰).
@@ -102,7 +102,7 @@
 
 ### فاز ۱: موتور عیب‌یابی پایتون (0.10.0)
 
-**۱.۱ بستهٔ `tapik_bridge/diagnose/`** (ماژول‌های `dnsraw.py`، `tlsprobe.py`، `quic.py`، `ports.py`، `fastly.py`، `cloud.py`، `pmtu.py`، `netbind.py`، `regioncfg.py`).
+**۱.۱ بستهٔ `behno_vpn_bridge/diagnose/`** (ماژول‌های `dnsraw.py`، `tlsprobe.py`، `quic.py`، `ports.py`، `fastly.py`، `cloud.py`، `pmtu.py`، `netbind.py`، `regioncfg.py`).
 - ساختار نتیجه `{id, status: ok|warn|fail|skip, detail, hint}` و اجراکنندهٔ موازی با timeout هر بررسی ≤ ۸ ثانیه.
 - DNS: ۵۳/۵۳۵۳ روی UDP و TCP، انواع A و HTTPS، طبقه‌بندی (`SINKHOLE`، `FORCED_SAFESEARCH`، `PRIVATE_HIJACK`، `HTTPS_RR_STRIPPED`)؛ پیشوند sinkhole و امضای صفحهٔ مسدودسازی از پیکربندی region خوانده شوند، نه کد.
 - پروتکل: TCP پورت‌ها، DoT، DoH IP خالی در برابر دامنه‌ای، QUIC، DoQ.
@@ -118,7 +118,7 @@
 - تست: واحد با اینترفیس جعلی.
 
 **۱.۳ فرمان‌ها**
-- `tapik_linux.py doctor [--json] [--raw|--tunnel] [--quick]`، `admin doctor`، دکمهٔ «عیب‌یابی» در پنل Bridge و کلاینت ویندوز (`gui.py`، `vpn_client.py`).
+- `behno_vpn_linux.py doctor [--json] [--raw|--tunnel] [--quick]`، `admin doctor`، دکمهٔ «عیب‌یابی» در پنل Bridge و کلاینت ویندوز (`gui.py`، `vpn_client.py`).
 - پذیرش: کد خروج ≠ ۰ هنگام fail؛ خروجی JSON.
 - تست: `tests/test_linux_client.py`، `tests/test_regressions.py`.
 
@@ -130,12 +130,12 @@
 
 **۲.۳ redaction** — حذف/ماسک IP کاربر، IP سرور، نام کاربر، شناسهٔ پروفایل، و خلاصه‌کردن خطاهای شبکه (معادل `RedactIP`/`CompactNetErr`). پذیرش: خروجی JSON/HTML هیچ IP خصوصی یا اعتبارنامه‌ای ندارد؛ تست با الگوی جستجوی IP و توکن.
 
-**۲.۴ بستهٔ پشتیبانی** — `tapik doctor --bundle`: گزارش + `ip route/rule/nft` یا `route print` + وضعیت DNS + لاگ آخر، همه redacted (جایگزین `diagnose-vpn.sh`). تست: واحد روی خروجی نمونه.
+**۲.۴ بستهٔ پشتیبانی** — `behno-vpn doctor --bundle`: گزارش + `ip route/rule/nft` یا `route print` + وضعیت DNS + لاگ آخر، همه redacted (جایگزین `diagnose-vpn.sh`). تست: واحد روی خروجی نمونه.
 
 ### فاز ۳: سنجش سرعت و تأخیر (0.10.2)
 
 **۳.۱ سنجش لایه‌ای** — `diagnose/speedtest.py`: TCP burst برای گیت‌وی، لایهٔ داخلی، و لایهٔ خارجی (p50، p95، jitter، loss)؛ دانلود ۱ جریانه در برابر ۴ جریانه؛ آپلود تطبیقی. پذیرش: تفاوت ۱ و ۴ جریان نشانهٔ throttling هر جریان را نشان می‌دهد.
-**۳.۲ مقایسه با Tapik** — همان سنجش «از تونل Bridge» تا کاربر ببیند گلوگاه مسیر خام است یا Bridge. پذیرش: خروجی سه ردیف: داخلی خام، خارجی خام، خارجی از Bridge.
+**۳.۲ مقایسه با Behno-VPN** — همان سنجش «از تونل Bridge» تا کاربر ببیند گلوگاه مسیر خام است یا Bridge. پذیرش: خروجی سه ردیف: داخلی خام، خارجی خام، خارجی از Bridge.
 **۳.۳ تست** — سرور HTTP محلی با پهنای باند محدود؛ تست آستانه‌های حکم.
 
 ### فاز ۴: رابط کلاینت‌ها (0.11.0)
@@ -148,14 +148,14 @@
 ### فاز ۵: سخت‌سازی WireGuard (0.11.1)
 
 **۵.۱ پیش‌فرض‌ها** — `wireguard.py`: `DEFAULT_MTU` برای نصب جدید ۱۲۸۰؛ فیلد `keepalive` (پیش‌فرض ۲۵)؛ نصب موجود دست نخورده و فقط با «اعمال پیش‌فرض ایمن» تغییر می‌کند. `gui_vpnservers.py` فیلد Keepalive؛ `vpnserver.py` خروجی MikroTik از تنظیم می‌خواند.
-**۵.۲ `wg-prepare` برای ورودی‌ها** — `links.py` یا `tapik_bridge/wgprep.py`: تجزیه/قالب‌دهی `.conf`، حذف `DNS` متناقض، MTU/Keepalive، و resolve کردن endpoint دامنه‌ای از راه DoH IP خالی. اندروید: همان در `WireGuardTunnel.kt`.
+**۵.۲ `wg-prepare` برای ورودی‌ها** — `links.py` یا `behno_vpn_bridge/wgprep.py`: تجزیه/قالب‌دهی `.conf`، حذف `DNS` متناقض، MTU/Keepalive، و resolve کردن endpoint دامنه‌ای از راه DoH IP خالی. اندروید: همان در `WireGuardTunnel.kt`.
 **۵.۳ پورت و UDP** — probe پورت WireGuard (پیش‌فرض ۵۱۸۲۰) و QUIC؛ اگر مسدود بود، پنل پورت دیگری پیشنهاد دهد یا WireGuard را از فهرست پیشنهادی خارج کند.
 **۵.۴ MTU از probe** — اگر PMTU کمتر از MTU تنظیم‌شده است هشدار و مقدار پیشنهادی.
 تست: `tests/test_vpnserver.py` برای `.conf` و MikroTik؛ مهاجرت تنظیمات قدیمی؛ واحد برای `wg-prepare`.
 
 ### فاز ۶: DNS ضدمسمومیت (0.11.2)
 
-DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolverهای Tapik اعمال می‌شود.
+DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolverهای Behno-VPN اعمال می‌شود.
 **۶.۱ Bridge** — `server.py`، `upstream.py`، `config_store.py`: `dns_mode: doh` با فهرست IP خالی (۱.۱.۱.۱، ۱.۰.۰.۱، ۸.۸.۸.۸، ۸.۸.۴.۴)، fallback بین آن‌ها، TCP/53 فقط وقتی صریح فعال شده. پاسخ‌های bogon/sinkhole رد می‌شوند. تست: `tests/test_bridge_dns.py` با DoH محلی و پاسخ مسموم.
 **۶.۲ لینوکس** — `linux_network.py`: DNS خارج‌شونده از تونل به DoH IP؛ ۵۳/۸۵۳ همچنان بسته.
 **۶.۳ ویندوز و اندروید** — همان رفتار برای حالت‌های سرور VPN ثالث.
@@ -169,7 +169,7 @@ DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolv
 
 ### فاز ۸: پاک‌سازی پیش از اتصال (0.12.1)
 
-**۸.۱ لینوکس** — `linux_network.py::cleanup_stale`، `linux_client.py`: شناسایی `ip rule`/جدول‌های `wg-quick` مانده، مسیرهای blackhole، اینترفیس‌های مجازی با زیرشبکهٔ متداخل (مثل `br-*` با `172.20.0.0/16`)، اسکریپت‌های خراب NetworkManager، و تنظیم `unmanaged-devices` برای اینترفیس Tapik. فقط موارد برچسب‌دار (ساخت Tapik) خودکار حذف می‌شوند؛ بقیه فقط گزارش و با تأیید کاربر. `--dry-run` چیزی تغییر نمی‌دهد. تست: خروجی نمونهٔ `ip route/rule/link`؛ تست اینکه مسیر نامرتبط حذف نمی‌شود.
+**۸.۱ لینوکس** — `linux_network.py::cleanup_stale`، `linux_client.py`: شناسایی `ip rule`/جدول‌های `wg-quick` مانده، مسیرهای blackhole، اینترفیس‌های مجازی با زیرشبکهٔ متداخل (مثل `br-*` با `172.20.0.0/16`)، اسکریپت‌های خراب NetworkManager، و تنظیم `unmanaged-devices` برای اینترفیس Behno-VPN. فقط موارد برچسب‌دار (ساخت Behno-VPN) خودکار حذف می‌شوند؛ بقیه فقط گزارش و با تأیید کاربر. `--dry-run` چیزی تغییر نمی‌دهد. تست: خروجی نمونهٔ `ip route/rule/link`؛ تست اینکه مسیر نامرتبط حذف نمی‌شود.
 **۸.۲ ویندوز** — `windows_network.py`، `vpn_client.py`: شناسایی مسیر/آداپتور مانده و پاک‌سازی ایمن بدون تداخل با Kill Switch؛ همیشه برگشت‌پذیر. تست: تجزیهٔ `route print`؛ تست واقعی ثبت شود.
 **۸.۳ کش DNS کلاینت‌های دیگر** — هشدار دربارهٔ رکوردهای sinkhole مانده. تست: واحد.
 
@@ -194,7 +194,7 @@ DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolv
 - `routing.py` و `Services.kt` («فهرست‌های تولیدشده باید هماهنگ بمانند»): افزودن حالت `domestic_direct` که کنار حالت‌های فعلی کار می‌کند؛ قاعده: دامنه/IP داخلی → مستقیم؛ بقیه طبق حالت انتخاب‌شده (همه یا سرویس‌های منتخب).
 - جلوگیری از افتادن در دام نشت: نام داخلی از DNS مستقیم resolve می‌شود، اما هر نام غیرداخلی فقط از تونل (قفل ۵۳/۸۵۳ لینوکس و FakeIP بر جای خود). `linux_network.py::build_singbox_config` و `build_nft_ruleset` با افزودن دامنه/CIDR داخلی به allow دقیق (نه allow کل ۵۳).
 - Kill Switch ویندوز و nftables لینوکس: استثناء فقط برای CIDRهای فهرست؛ قطع تونل ترافیک خارجی را همچنان می‌بندد.
-- اندروید: `TapikVpnService.kt` با `addDisallowedApplication` نیست؛ استثناء بر اساس مسیر (`excludeRoute` برای CIDR) و دامنه از طریق مسیر DNS. محدودیت‌ها مستند شود.
+- اندروید: `BehnoVpnService.kt` با `addDisallowedApplication` نیست؛ استثناء بر اساس مسیر (`excludeRoute` برای CIDR) و دامنه از طریق مسیر DNS. محدودیت‌ها مستند شود.
 - Chrome: قاعدهٔ PAC برای `.ir` و دامنه‌های فهرست به `DIRECT` فقط وقتی گزینه روشن است؛ در حالت خاموش مانند امروز بدون DIRECT. `policy.mjs`، `network-gate.mjs`.
 - پذیرش: با گزینهٔ روشن، سایت داخلی مستقیم است و IP خروجی آن IP ایران؛ سایت خارجی از تونل؛ با گزینهٔ خاموش تفاوتی با 0.12 نیست.
 - تست: جدول‌محور برای تصمیم هر دامنه/IP؛ `nft -c` و `sing-box check`؛ تست نشت DNS (نام خارجی هرگز به DNS مستقیم نمی‌رود).
@@ -228,7 +228,7 @@ DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolv
 - پذیرش: سند طراحی کوتاه در `docs/` با نتیجهٔ spike، اندازه، مصرف CPU/RAM و تصمیم پورت‌ها.
 
 **۱۲.۱ لایهٔ موتور در Bridge**
-- فایل‌ها: `tapik_bridge/engine.py` (جدید)، `binaries.py`، `config_store.py`، `server.py`، `admin.py`، `gui_vpnservers.py`.
+- فایل‌ها: `behno_vpn_bridge/engine.py` (جدید)، `binaries.py`، `config_store.py`، `server.py`، `admin.py`، `gui_vpnservers.py`.
 - `engine.py` پیکربندی sing-box را از تنظیمات و کاربران می‌سازد، پردازه را بالا می‌آورد و می‌پایاند، با تغییر کاربران reload می‌کند (اگر نشد restart کوتاه با اعلام) و خطا را به لاگ می‌آورد.
 - بردار از FilterNet (به‌عنوان مرجع، نه کپی بدون تغییر): `generate_reality_keypair`، `generate_short_id`، `allocate_ports`، `build_hysteria2_server_yaml`، `build_tuic_server_json`؛ SNI/dest از `vps_audit` فاز ۱۱.
 - پذیرش: پیش‌فرض خاموش؛ هر پروتکل جدا فعال می‌شود؛ شکست موتور بقیهٔ Bridge را نمی‌اندازد.
@@ -250,7 +250,7 @@ DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolv
 - تست: `tests/test_links.py` برای گردش لینک.
 
 **۱۲.۴ کلاینت‌ها**
-- **ویندوز و لینوکس (sing-box):** مصرف لینک موجود است. افزودن پروفایل «Tapik Bridge – Reality/Hysteria2» که از لینک کاربر پر می‌شود؛ کلید عمومی Reality و SNI داخل پروفایل pin شود. Kill Switch و قفل DNS لینوکس (`linux_network.py`) برای هر دو بررسی شود: پورت UDP Hysteria2 در allow دقیق nft، بدون DIRECT fallback.
+- **ویندوز و لینوکس (sing-box):** مصرف لینک موجود است. افزودن پروفایل «Behno-VPN Bridge – Reality/Hysteria2» که از لینک کاربر پر می‌شود؛ کلید عمومی Reality و SNI داخل پروفایل pin شود. Kill Switch و قفل DNS لینوکس (`linux_network.py`) برای هر دو بررسی شود: پورت UDP Hysteria2 در allow دقیق nft، بدون DIRECT fallback.
 - **اندروید:** فعلاً Reality/Hysteria2 ندارد و hev-socks5-tunnel فقط TUN→SOCKS است؛ نیازمند موتور (۱۲.۵).
 - **Chrome:** با افزونه ممکن نیست (کنترل سوکت/TLS ندارد). در ۱.۰.۰ پشتیبانی نمی‌شود؛ رابط صریح بگوید و پروفایل غیرممکن نشان ندهد.
 - تست: واحد برای ساخت پروفایل؛ اتصال واقعی از ویندوز و لینوکس به Bridge ویندوز و لینوکس؛ نشت DNS/IPv6 با capture.
@@ -267,7 +267,7 @@ DoH در `.conf` WireGuard ممکن نیست (فقط IP). پس DoH روی resolv
 
 ### فاز ۱۳: QR و خروجی کاربر (0.14.1)
 
-**۱۳.۱ QR** — `tapik_bridge/qr.py` (پورت `filternet/qr.py` با تطبیق): QR برای `.conf` WireGuard و لینک‌های ورود در پنل (`admin`) و اندروید. تست: رمزگشایی با کتابخانهٔ مرجع در CI (فقط توسعه)، و بردارهای نمونه.
+**۱۳.۱ QR** — `behno_vpn_bridge/qr.py` (پورت `filternet/qr.py` با تطبیق): QR برای `.conf` WireGuard و لینک‌های ورود در پنل (`admin`) و اندروید. تست: رمزگشایی با کتابخانهٔ مرجع در CI (فقط توسعه)، و بردارهای نمونه.
 
 ### فاز ۱۴: هم‌ترازی و پایدارسازی (0.15.x → 1.0.0)
 

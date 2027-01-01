@@ -1,7 +1,7 @@
 """The real systemd service, Bridge, sing-box, TUN and nftables: the lock never opens between a crash and the
 reconnect, and a normal stop restores the network.
 
-Changes the network of the machine: run as root on a throwaway one with TAPIK_LINUX_SERVICE_SMOKE=1 (CI does).
+Changes the network of the machine: run as root on a throwaway one with BEHNO_VPN_LINUX_SERVICE_SMOKE=1 (CI does).
 """
 import json
 import os
@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "bridge.tapik.test"
+NAME = "bridge.behno-vpn.test"
 ADDRESS = "45.9.0.10"      # put on lo: a private address would be taken for DNS poisoning
 HOSTS = Path("/etc/hosts")
 
@@ -25,7 +25,7 @@ def sh(*cmd, check=False, **kw):
 
 
 def ruleset():
-    r = sh("nft", "list", "table", "inet", "tapik_ks")
+    r = sh("nft", "list", "table", "inet", "behno_vpn_ks")
     return r.stdout if r.returncode == 0 else ""
 
 
@@ -35,7 +35,7 @@ def full_lock():
 
 def state():
     try:
-        return json.loads(Path("/var/lib/tapikvpn/state.json").read_text())
+        return json.loads(Path("/var/lib/behno-vpn/state.json").read_text())
     except (OSError, ValueError):
         return {}
 
@@ -87,27 +87,27 @@ class Watch:
 
 
 def main():
-    if os.environ.get("TAPIK_LINUX_SERVICE_SMOKE") != "1" or os.geteuid():
-        raise SystemExit("needs TAPIK_LINUX_SERVICE_SMOKE=1 and root")
+    if os.environ.get("BEHNO_VPN_LINUX_SERVICE_SMOKE") != "1" or os.geteuid():
+        raise SystemExit("needs BEHNO_VPN_LINUX_SERVICE_SMOKE=1 and root")
     work = tempfile.mkdtemp()
     env = dict(os.environ, PYTHONPATH=str(ROOT))
-    admin = [sys.executable, "-m", "tapik_bridge.admin"]
+    admin = [sys.executable, "-m", "behno_vpn_bridge.admin"]
     sh(*admin, "init", "--port", "8443", cwd=work, env=env, check=True)
     password = re.search(r"Password : (\S+)", sh(*admin, "add", "ali", cwd=work, env=env, check=True).stdout).group(1)
 
     def bridge():
-        return subprocess.Popen([sys.executable, "-m", "tapik_bridge.server"], cwd=work, env=env,
+        return subprocess.Popen([sys.executable, "-m", "behno_vpn_bridge.server"], cwd=work, env=env,
                                 stdout=open(os.path.join(work, "log"), "a"), stderr=subprocess.STDOUT)
     sh("ip", "addr", "add", ADDRESS + "/32", "dev", "lo", check=True)
     server = bridge()
     hosts, resolv = HOSTS.read_text(), Path("/etc/resolv.conf").read_text()
     try:
         print(sh("sh", "install_linux.sh", cwd=ROOT, check=True).stdout, flush=True)
-        path = Path("/etc/tapikvpn/profile.json")
+        path = Path("/etc/behno-vpn/profile.json")
         path.write_text(json.dumps(dict(json.loads(path.read_text()), server=NAME, port=8443, username="ali",
                                         password=password)))
         HOSTS.write_text(hosts + f"\n{ADDRESS} {NAME}\n")
-        sh("systemctl", "start", "tapik-linux", check=True)
+        sh("systemctl", "start", "behno-vpn-linux", check=True)
         wait("connected", connected, 40)
         HOSTS.write_text(hosts)                          # the name cannot be resolved any more, as behind the lock
 
@@ -132,8 +132,8 @@ def main():
             server = bridge()
             wait("reconnected when the bridge is back", lambda: connected(old), 90)
 
-        sh("systemctl", "stop", "tapik-linux", check=True)
-        assert not ruleset() and not os.path.exists("/sys/class/net/tapik0"), "a normal stop left something"
+        sh("systemctl", "stop", "behno-vpn-linux", check=True)
+        assert not ruleset() and not os.path.exists("/sys/class/net/behno-vpn0"), "a normal stop left something"
         assert Path("/etc/resolv.conf").read_text() == resolv
         wait("internet is back after a normal stop", reachable, 20)
         socket.getaddrinfo("github.com", 443)
@@ -141,12 +141,12 @@ def main():
         print(Path(work, "log").read_text()[-3000:])
         raise
     finally:
-        sh("systemctl", "stop", "tapik-linux")
-        sh("tapik-linux", "disconnect")
+        sh("systemctl", "stop", "behno-vpn-linux")
+        sh("behno-vpn-linux", "disconnect")
         HOSTS.write_text(hosts)
         server.kill()
         sh("ip", "addr", "del", ADDRESS + "/32", "dev", "lo")
-        print(sh("journalctl", "-u", "tapik-linux", "--no-pager", "-n", "150", "-o", "cat").stdout)
+        print(sh("journalctl", "-u", "behno-vpn-linux", "--no-pager", "-n", "150", "-o", "cat").stdout)
 
 
 if __name__ == "__main__":

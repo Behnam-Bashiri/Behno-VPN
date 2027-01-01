@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-from tapik_bridge import regions as rg
+from behno_vpn_bridge import regions as rg
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))

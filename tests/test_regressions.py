@@ -30,12 +30,12 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-from tapik_bridge import protocol as p, selfupdate, winproc
-from tapik_bridge.client import BridgeClient, apply_windows_update
-from tapik_bridge.server import BridgeServer, generate_cert, build_ssl_context
-from tapik_bridge.links import link_to_outbound, is_endpoint
-from tapik_bridge.windows_network import FirewallPolicy, ProxyState, checked_ps, ps_literal, AL_PREFIX
-from tapik_bridge.routing import services_match, DEFAULT_SERVICES, SERVICE_GROUPS, UPDATE_DOMAINS
+from behno_vpn_bridge import protocol as p, selfupdate, winproc
+from behno_vpn_bridge.client import BridgeClient, apply_windows_update
+from behno_vpn_bridge.server import BridgeServer, generate_cert, build_ssl_context
+from behno_vpn_bridge.links import link_to_outbound, is_endpoint
+from behno_vpn_bridge.windows_network import FirewallPolicy, ProxyState, checked_ps, ps_literal, AL_PREFIX
+from behno_vpn_bridge.routing import services_match, DEFAULT_SERVICES, SERVICE_GROUPS, UPDATE_DOMAINS
 
 # Load actual Windows function/class bodies without importing winreg or creating a GUI.
 tree = ast.parse((ROOT / 'vpn_client.py').read_text(encoding='utf-8'))
@@ -159,7 +159,7 @@ class UpdateSafety(unittest.TestCase):
 
     def test_server_update_dot_prefix_protects_config(self):
         data=io.BytesIO()
-        with zipfile.ZipFile(data,'w') as z: z.writestr('TapikBridge/./bridge_server.json','REPLACED')
+        with zipfile.ZipFile(data,'w') as z: z.writestr('BehnoBridge/./bridge_server.json','REPLACED')
         with zipfile.ZipFile(data) as z:
             self.assertEqual(selfupdate._members(z),[])
 
@@ -248,7 +248,7 @@ class BridgeIntegration(unittest.IsolatedAsyncioTestCase):
             await w.drain()
             head=await asyncio.wait_for(r.readuntil(b'\r\n\r\n'),2)
             self.assertIn(b'407 Proxy Authentication Required',head)
-            self.assertIn(b'Basic realm="Tapik Bridge", charset="UTF-8"',head)
+            self.assertIn(b'Basic realm="Behno-VPN Bridge", charset="UTF-8"',head)
             self.s._open_target.assert_not_awaited()
         finally:
             w.close(); await w.wait_closed()
@@ -329,7 +329,7 @@ class BridgeIntegration(unittest.IsolatedAsyncioTestCase):
             stream.close()
 
     async def test_vless_complete_handshake(self):
-        from tapik_bridge.inbounds import user_uuid, vless_address
+        from behno_vpn_bridge.inbounds import user_uuid, vless_address
         data=b'\x00'+user_uuid('test','pw').bytes+b'\x00\x01'+vless_address('127.0.0.1',self.target_port)+b'vless-echo'
         r,w=await asyncio.open_connection('127.0.0.1',self.port)
         try:
@@ -338,7 +338,7 @@ class BridgeIntegration(unittest.IsolatedAsyncioTestCase):
         finally: w.close();await w.wait_closed()
 
     async def test_vless_fragmented_handshake(self):
-        from tapik_bridge.inbounds import user_uuid, vless_address
+        from behno_vpn_bridge.inbounds import user_uuid, vless_address
         data=b'\x00'+user_uuid('test','pw').bytes+b'\x00\x01'+vless_address('127.0.0.1',self.target_port)+b'vless-echo'
         r,w=await asyncio.open_connection('127.0.0.1',self.port)
         try:

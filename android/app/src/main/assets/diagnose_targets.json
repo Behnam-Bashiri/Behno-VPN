@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Measurement targets from FilterNet (MIT, Aiden Azad) regions/ir.json and filternet/dpi.py, adapted for TapikVPN.",
+  "source": "Measurement targets from FilterNet (MIT, Aiden Azad) regions/ir.json and filternet/dpi.py, adapted for Behno-VPN.",
   "sinkhole_prefixes": [
     "10.10.34."
   ],

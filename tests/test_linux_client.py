@@ -15,8 +15,8 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tapik_bridge import linux_client as lc
-from tapik_bridge import linux_network as ln
+from behno_vpn_bridge import linux_client as lc
+from behno_vpn_bridge import linux_network as ln
 
 CORE = os.environ.get("SINGBOX_TEST_BINARY", "")
 BRIDGE = ["203.0.113.10", "2001:db8::10"]

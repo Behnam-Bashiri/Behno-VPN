@@ -14,9 +14,9 @@ import time
 import unittest
 from pathlib import Path
 
-from tapik_bridge import engine as en
-from tapik_bridge import inbounds
-from tapik_bridge.links import link_to_outbound
+from behno_vpn_bridge import engine as en
+from behno_vpn_bridge import inbounds
+from behno_vpn_bridge.links import link_to_outbound
 
 CORE = os.environ.get("SINGBOX_TEST_BINARY", "")
 CFG = {"port": 8443, "users": [{"name": "alice", "password": "pw-1"}]}
@@ -97,7 +97,7 @@ class BridgeSideTest(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         import asyncio
-        from tapik_bridge.server import BridgeServer
+        from behno_vpn_bridge.server import BridgeServer
         self.tmp = tempfile.TemporaryDirectory()
         self.s = BridgeServer(str(Path(self.tmp.name) / "config.json"))
         self.s.apply_config({"allow_private": True, "users": [{"name": "test", "password": "pw"}]})
@@ -301,9 +301,9 @@ class RealEngine(unittest.TestCase):
         self.fail(f"no traffic through the engine: {last}")
 
     def test_reality_and_hysteria2_end_to_end(self):
-        from tapik_bridge.server import generate_cert
+        from behno_vpn_bridge.server import generate_cert
         cert, key = os.path.join(self.tmp.name, "c.pem"), os.path.join(self.tmp.name, "k.pem")
-        generate_cert(cert, key, "tapik.bridge")
+        generate_cert(cert, key, "behno-vpn.bridge")
         target = self.tls13_target(cert, key)
         tokens = {"alice": "token-a"}
         fake = FakeInternalSocks(tokens)
@@ -312,7 +312,7 @@ class RealEngine(unittest.TestCase):
         state = {}
         en.ensure_state(state)
         rport, hport = free_port(), free_port(socket.SOCK_DGRAM)
-        cfg = dict(CFG, engine={"reality": {"enabled": True, "port": rport, "sni": "tapik.bridge"},
+        cfg = dict(CFG, engine={"reality": {"enabled": True, "port": rport, "sni": "behno-vpn.bridge"},
                                 "hysteria2": {"enabled": True, "port": hport, "obfs": True}})
         server = en.build_config(en.settings(cfg), state, [("alice", "pw-1", "")], fake.port, tokens, cert, key)
         server["inbounds"][0]["listen"] = "127.0.0.1"

@@ -16,10 +16,10 @@ def _read(path):
 def _source_versions():
     gradle = _read("android/app/build.gradle.kts")
     return {
-        "server": re.search(r'__version__\s*=\s*"([^"]+)"', _read("tapik_bridge/__init__.py")).group(1),
+        "server": re.search(r'__version__\s*=\s*"([^"]+)"', _read("behno_vpn_bridge/__init__.py")).group(1),
         "windows": re.search(r'CLIENT_VERSION\s*=\s*"([^"]+)"', _read("vpn_client.py")).group(1),
         "android": re.search(r'versionName\s*=\s*"([^"]+)"', gradle).group(1),
-        "linux": re.search(r'CLIENT_VERSION\s*=\s*"([^"]+)"', _read("tapik_bridge/linux_client.py")).group(1),
+        "linux": re.search(r'CLIENT_VERSION\s*=\s*"([^"]+)"', _read("behno_vpn_bridge/linux_client.py")).group(1),
     }
 
 
@@ -61,8 +61,8 @@ class ReleaseMetadataTest(unittest.TestCase):
         manifest = json.loads(_read("chrome-extension/manifest.json"))["version"]
         package = json.loads(_read("chrome-extension/package.json"))["version"]
         self.assertEqual(manifest, package)
-        self.assertTrue((DOWNLOADS / f"TapikVPN-chrome-{manifest}.zip").is_file())
-        self.assertIn(f"TapikVPN-chrome-{manifest}.zip", _read("README.md"))
+        self.assertTrue((DOWNLOADS / f"Behno-VPN-chrome-{manifest}.zip").is_file())
+        self.assertIn(f"Behno-VPN-chrome-{manifest}.zip", _read("README.md"))
 
     def test_readme_matches_release(self):
         readme = _read("README.md")
@@ -75,12 +75,12 @@ class SharedDataTest(unittest.TestCase):
     def test_android_doctor_targets_match_python(self):
         """The phone's doctor reads a copy of the Python doctor's targets; they must not drift."""
         self.assertEqual(json.loads(_read("android/app/src/main/assets/diagnose_targets.json")),
-                         json.loads(_read("tapik_bridge/diagnose/targets.json")))
+                         json.loads(_read("behno_vpn_bridge/diagnose/targets.json")))
 
     def test_iran_direct_seed_is_the_same_everywhere(self):
         """Android asset and Chrome module carry the same bundled Iran-direct list as Python."""
         import re
-        seed = json.loads(_read("tapik_bridge/ir_routing_seed.json"))
+        seed = json.loads(_read("behno_vpn_bridge/ir_routing_seed.json"))
         self.assertEqual(json.loads(_read("android/app/src/main/assets/ir_routing_seed.json")), seed)
         mjs = _read("chrome-extension/ir-routing.mjs")
         domains = json.loads(re.search(r"IR_DOMAINS = (\[.*?\]);", mjs).group(1))

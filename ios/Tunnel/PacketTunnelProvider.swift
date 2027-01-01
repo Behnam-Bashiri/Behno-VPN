@@ -4,7 +4,7 @@ import WireGuardKit
 final class PacketTunnelProvider: NEPacketTunnelProvider {
     private lazy var adapter = WireGuardAdapter(with: self) { _, _ in }
 
-    // Only the single-peer profile emitted by tapik_bridge.wireguard.client_conf.
+    // Only the single-peer profile emitted by behno_vpn_bridge.wireguard.client_conf.
     private func parse(_ text: String) -> TunnelConfiguration? {
         var fields = [String: String]()
         var section = ""
@@ -36,13 +36,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         peer.endpoint = endpoint
         peer.allowedIPs = ["0.0.0.0/0", "::/0"].compactMap { IPAddressRange(from: $0) }
         peer.persistentKeepAlive = interval
-        return TunnelConfiguration(name: "Tapik", interface: local, peers: [peer])
+        return TunnelConfiguration(name: "BehnoVPN", interface: local, peers: [peer])
     }
 
     override func startTunnel(options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void) {
         guard let text = options?["profile"] as? String, let config = parse(text) else {
-            completionHandler(NSError(domain: "Tapik", code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Open Tapik and import a Tapik wg-conf file."]))
+            completionHandler(NSError(domain: "BehnoVPN", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Open BehnoVPN and import a BehnoVPN wg-conf file."]))
             return
         }
         adapter.start(tunnelConfiguration: config) { error in completionHandler(error) }

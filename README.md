@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/tapik-512.png" width="120" alt="Tapik VPN">
+<img src="assets/behno-vpn-512.png" width="120" alt="Behno-VPN">
 
-# Tapik VPN
+# Behno-VPN
 
 ### اینترنت آزاد، با سرور خودتان
 
-کلاینت **ویندوز**، **اندروید**، **لینوکس** و **اکستنشن Chrome** + سرور اختصاصی **Tapik Bridge** با پنل مدیریت کاربران<br>
+کلاینت **ویندوز**، **اندروید**، **لینوکس** و **اکستنشن Chrome** + سرور اختصاصی **Behno-VPN Bridge** با پنل مدیریت کاربران<br>
 بدون نشتی، حتی برای سرویس‌های هوش مصنوعی · WireGuard · OpenVPN · SSTP · L2TP · PPTP · Tor · MikroTik · VPN دوبل · مسیر خروج هر سرویس
 
 [![version](https://img.shields.io/badge/version-1.0.1-1557BA?style=for-the-badge)](downloads)
@@ -16,15 +16,15 @@
 [![Chrome](https://img.shields.io/badge/Chrome-MV3%20(1.0.0)-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](chrome-extension/README.md)
 [![Server](https://img.shields.io/badge/Bridge-Linux%20%7C%20Windows-7C5CE6?style=for-the-badge)](docs/bridge-server.md)
 
-[![Android APK](https://github.com/hackahealth/TapikVPN/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/hackahealth/TapikVPN/actions/workflows/android.yml)
+[![Android APK](https://github.com/Behnam-Bashiri/Behno-VPN/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Behnam-Bashiri/Behno-VPN/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
-[![Catalog](https://img.shields.io/badge/📘_کاتالوگ-PDF-17A398?style=flat-square)](docs/TapikVPN-catalog.pdf)
+[![Catalog](https://img.shields.io/badge/📘_کاتالوگ-PDF-17A398?style=flat-square)](docs/Behno-VPN-catalog.pdf)
 
-[**⬇ دانلود**](#-دانلود) &nbsp;·&nbsp; [راه‌اندازی](#-راه‌اندازی-در-۳-قدم) &nbsp;·&nbsp; [قابلیت‌ها](#-قابلیت‌ها) &nbsp;·&nbsp; [لینوکس](docs/linux-guide.md) &nbsp;·&nbsp; [Chrome](#-اکستنشن-chrome) &nbsp;·&nbsp; [MikroTik](#-اتصال-روتر-mikrotik) &nbsp;·&nbsp; [کاتالوگ](docs/TapikVPN-catalog.pdf) &nbsp;·&nbsp; [راهنماها](#-راهنماها) &nbsp;·&nbsp; [تغییرات](CHANGELOG.md)
+[**⬇ دانلود**](#-دانلود) &nbsp;·&nbsp; [راه‌اندازی](#-راه‌اندازی-در-۳-قدم) &nbsp;·&nbsp; [قابلیت‌ها](#-قابلیت‌ها) &nbsp;·&nbsp; [لینوکس](docs/linux-guide.md) &nbsp;·&nbsp; [Chrome](#-اکستنشن-chrome) &nbsp;·&nbsp; [MikroTik](#-اتصال-روتر-mikrotik) &nbsp;·&nbsp; [کاتالوگ](docs/Behno-VPN-catalog.pdf) &nbsp;·&nbsp; [راهنماها](#-راهنماها) &nbsp;·&nbsp; [تغییرات](CHANGELOG.md)
 
 <br>
 
-<img src="docs/images/bridge-overview.png" width="72%" alt="پنل سرور Tapik Bridge">&nbsp;<img src="docs/images/android.png" width="20%" alt="Tapik VPN اندروید">
+<img src="docs/images/bridge-overview.png" width="72%" alt="پنل سرور Behno-VPN Bridge">&nbsp;<img src="docs/images/android.png" width="20%" alt="Behno-VPN اندروید">
 
 </div>
 
@@ -34,7 +34,7 @@
 
 [راهنمای نصب سرور و کلاینت Ubuntu و ساخت نسخهٔ آزمایشی آیفون](docs/ubuntu-iphone-fa.md)
 
-## 💡 چرا Tapik VPN؟
+## 💡 چرا Behno-VPN؟
 
 <table>
 <tr>
@@ -71,12 +71,12 @@ DNS، IPv6 و UDP هم از تونل می‌روند؛ موقعیت شما هم�
 
 | | فایل | نسخه | برای |
 | :---: | --- | :---: | --- |
-| <img src="assets/tapik.png" width="30"> | [**TapikVPN-android-1.0.0.apk**](downloads/TapikVPN-android-1.0.0.apk) | 1.0.0 | گوشی و تبلت اندروید ۸ به بالا |
-| <img src="assets/tapik.png" width="30"> | [**TapikVPN-windows-1.0.1.zip**](downloads/TapikVPN-windows-1.0.1.zip) | 1.0.1 | کلاینت ویندوز ۱۰ و ۱۱ |
-| <img src="assets/bridge.png" width="30"> | [**TapikBridge-server-1.0.1.zip**](downloads/TapikBridge-server-1.0.1.zip) | 1.0.1 | سرور بریج (لینوکس یا ویندوز) |
-| <img src="assets/tapik.png" width="30"> | [**TapikVPN-chrome-1.0.0.zip**](downloads/TapikVPN-chrome-1.0.0.zip) | 1.0.0 | اکستنشن Chrome (آزمایشی) |
-| 🐧 | [**TapikVPN-linux-1.0.1.zip**](downloads/TapikVPN-linux-1.0.1.zip) | 1.0.1 | کلاینت لینوکس: باز کنید و `sudo sh install_linux.sh` ([راهنما](docs/linux-guide.md)) |
-| 📘 | [**TapikVPN-catalog.pdf**](docs/TapikVPN-catalog.pdf) | | کاتالوگ محصول (۸ صفحه) |
+| <img src="assets/behno-vpn.png" width="30"> | [**Behno-VPN-android-1.0.0.apk**](downloads/Behno-VPN-android-1.0.0.apk) | 1.0.0 | گوشی و تبلت اندروید ۸ به بالا |
+| <img src="assets/behno-vpn.png" width="30"> | [**Behno-VPN-windows-1.0.1.zip**](downloads/Behno-VPN-windows-1.0.1.zip) | 1.0.1 | کلاینت ویندوز ۱۰ و ۱۱ |
+| <img src="assets/bridge.png" width="30"> | [**BehnoBridge-server-1.0.1.zip**](downloads/BehnoBridge-server-1.0.1.zip) | 1.0.1 | سرور بریج (لینوکس یا ویندوز) |
+| <img src="assets/behno-vpn.png" width="30"> | [**Behno-VPN-chrome-1.0.0.zip**](downloads/Behno-VPN-chrome-1.0.0.zip) | 1.0.0 | اکستنشن Chrome (آزمایشی) |
+| 🐧 | [**Behno-VPN-linux-1.0.1.zip**](downloads/Behno-VPN-linux-1.0.1.zip) | 1.0.1 | کلاینت لینوکس: باز کنید و `sudo sh install_linux.sh` ([راهنما](docs/linux-guide.md)) |
+| 📘 | [**Behno-VPN-catalog.pdf**](docs/Behno-VPN-catalog.pdf) | | کاتالوگ محصول (۸ صفحه) |
 | 🔐 | [SHA256SUMS.txt](downloads/SHA256SUMS.txt) · [یادداشت انتشار](downloads/RELEASE-NOTES-fa.md) · [گزارش تست](docs/validation-1.0.0.md) | | بررسی سلامت فایل‌ها |
 
 > [!TIP]
@@ -92,7 +92,7 @@ flowchart LR
     A["📱 اندروید"] --> B
     O["🔌 برنامه‌های دیگر<br/>VLESS · Trojan · WireGuard · OpenVPN"] --> B
     M["📡 روتر MikroTik<br/>WireGuard · OpenVPN · SSTP"] --> B
-    B{{"🌉 Tapik Bridge<br/>کاربران · حجم · دستگاه‌ها<br/>مسیر خروج هر سرویس"}}
+    B{{"🌉 Behno-VPN Bridge<br/>کاربران · حجم · دستگاه‌ها<br/>مسیر خروج هر سرویس"}}
     B -->|مستقیم| I(("🌐 اینترنت"))
     B -->|Tor| I
     B -->|VPN دیگر / WARP| I
@@ -109,7 +109,7 @@ flowchart LR
 - **فقط سرویس‌های انتخابی**: هوش مصنوعی، تلگرام، واتساپ، اینستاگرام، یوتیوب
 - Kill Switch، ضد نشت IPv6 و DNS
 - Split Tunneling بر اساس برنامه
-- بریج با Tapik، VLESS، Trojan یا **WireGuard**
+- بریج با Behno-VPN، VLESS، Trojan یا **WireGuard**
 - فایل `.conf` وایرگارد و لینک vless، vmess، trojan، ss، hysteria2، tuic
 - SSTP، L2TP، PPTP، OpenVPN، Tor
 - نمودار سرعت، مصرف و پینگ واقعی
@@ -132,7 +132,7 @@ flowchart LR
 ### 📱 اندروید
 - کارت وضعیت و دکمهٔ بزرگ اتصال
 - **فقط سرویس‌های انتخابی** و انتخاب برنامه‌ها
-- بریج با Tapik، VLESS، Trojan یا **WireGuard**
+- بریج با Behno-VPN، VLESS، Trojan یا **WireGuard**
 - لینک `vless://`، `trojan://` و فایل `.conf`
 - **OpenVPN، SSTP، L2TP/IPsec، PPTP و Tor** (با پل‌های Snowflake و obfs4)
 - **اشتراک روی هات‌اسپات** (SOCKS5 / HTTP)
@@ -150,7 +150,7 @@ flowchart LR
 </td>
 <td width="33%" valign="top">
 
-### 🌉 سرور Tapik Bridge
+### 🌉 سرور Behno-VPN Bridge
 - پنل گرافیکی ویندوز یا سرویس لینوکس
 - کاربر، حجم ماهانه، سرعت، انقضا، یادداشت
 - سقف و مسدودسازی دستگاه، قطع فوری
@@ -197,32 +197,32 @@ flowchart LR
 
 **۱. سرور** — روی یک سرور خارج از شبکهٔ فیلترشده:
 
-- **ویندوز:** `TapikBridge-server-1.0.1.zip` را باز کنید و `bridge_server.bat` را اجرا کنید. همه‌چیز خودکار نصب و آیکون **Tapik Bridge** روی دسکتاپ ساخته می‌شود.
+- **ویندوز:** `BehnoBridge-server-1.0.1.zip` را باز کنید و `bridge_server.bat` را اجرا کنید. همه‌چیز خودکار نصب و آیکون **Behno-VPN Bridge** روی دسکتاپ ساخته می‌شود.
 - **لینوکس:** ([راهنمای کامل](docs/bridge-server.md#نصب-روی-لینوکس))
 
 ```bash
-python3 -m tapik_bridge.admin init --port 443
-python3 -m tapik_bridge.server
+python3 -m behno_vpn_bridge.admin init --port 443
+python3 -m behno_vpn_bridge.server
 ```
 
 **۲. کاربر** — در پنل: **Users ← Add user**، یا:
 
 ```bash
-python3 -m tapik_bridge.admin add ali --quota 50 --monthly 1 --max-devices 2 --days 30
+python3 -m behno_vpn_bridge.admin add ali --quota 50 --monthly 1 --max-devices 2 --days 30
 ```
 
-**۳. اتصال** — در کلاینت ویندوز یا اندروید یک پروفایل **Tapik Bridge** با IP سرور، پورت، نام کاربری و رمز بسازید و وصل شوید. کلاینت ویندوز: `TapikVPN-windows-1.0.1.zip` را باز کنید و `run.bat` را اجرا کنید؛ از آن به بعد از آیکون **Tapik VPN** روی دسکتاپ.
+**۳. اتصال** — در کلاینت ویندوز یا اندروید یک پروفایل **Behno-VPN Bridge** با IP سرور، پورت، نام کاربری و رمز بسازید و وصل شوید. کلاینت ویندوز: `Behno-VPN-windows-1.0.1.zip` را باز کنید و `run.bat` را اجرا کنید؛ از آن به بعد از آیکون **Behno-VPN** روی دسکتاپ.
 
 **لینوکس** (Ubuntu / Debian؛ [شرح گام به گام](docs/linux-guide.md)):
 
 ```bash
 sudo apt install -y python3 python3-cryptography nftables curl
-curl -LO https://github.com/hackahealth/TapikVPN/raw/main/downloads/TapikVPN-linux-1.0.1.zip
-python3 -m zipfile -e TapikVPN-linux-1.0.1.zip . && cd TapikVPN-linux
+curl -LO https://github.com/Behnam-Bashiri/Behno-VPN/raw/main/downloads/Behno-VPN-linux-1.0.1.zip
+python3 -m zipfile -e Behno-VPN-linux-1.0.1.zip . && cd Behno-VPN-linux
 sudo sh install_linux.sh
-sudo nano /etc/tapikvpn/profile.json     # server، port، username و password بریج
-sudo tapik-linux dry-run                 # بررسی پروفایل: config ok و ruleset ok
-sudo tapik-linux connect                 # اتصال؛ قطع با Ctrl+C
+sudo nano /etc/behno-vpn/profile.json     # server، port، username و password بریج
+sudo behno-vpn-linux dry-run                 # بررسی پروفایل: config ok و ruleset ok
+sudo behno-vpn-linux connect                 # اتصال؛ قطع با Ctrl+C
 ```
 
 ## 📡 اتصال روتر MikroTik
@@ -241,18 +241,18 @@ sudo tapik-linux connect                 # اتصال؛ قطع با Ctrl+C
 بریج هر ۶ ساعت GitHub را بررسی می‌کند. نسخهٔ جدید دانلود، با **SHA-256** بررسی و یک بار آزمایشی اجرا می‌شود. سپس از فایل‌های فعلی نسخهٔ پشتیبان گرفته و نسخهٔ جدید نصب می‌شود و بریج در چند ثانیه ری‌استارت می‌شود؛ کلاینت‌ها خودشان دوباره وصل می‌شوند. اگر نسخهٔ جدید اجرا نشود، نسخهٔ قبلی خودکار برمی‌گردد. کاربران، تنظیمات و گواهی‌ها هرگز دست نمی‌خورند.
 
 ```bash
-python3 -m tapik_bridge.admin self-update --check   # بررسی
-python3 -m tapik_bridge.admin self-update           # نصب همین حالا
-python3 -m tapik_bridge.admin auto-update off       # خاموش کردن
+python3 -m behno_vpn_bridge.admin self-update --check   # بررسی
+python3 -m behno_vpn_bridge.admin self-update           # نصب همین حالا
+python3 -m behno_vpn_bridge.admin auto-update off       # خاموش کردن
 ```
 
 **رساندن کلاینت‌ها از طریق بریج** (وقتی GitHub برای کاربران فیلتر است): پنل ← **Updates** ← «Get the latest release from GitHub and publish it». کلاینت‌های ویندوز و اندروید هنگام اتصال نسخهٔ جدید را می‌بینند و از خود بریج دانلود می‌کنند.
 
 ## 🌐 اکستنشن Chrome
 
-[⬇ TapikVPN-chrome-1.0.0.zip](downloads/TapikVPN-chrome-1.0.0.zip) · [نصب، اتصال بریج و حدود حفاظت](chrome-extension/README.md)
+[⬇ Behno-VPN-chrome-1.0.0.zip](downloads/Behno-VPN-chrome-1.0.0.zip) · [نصب، اتصال بریج و حدود حفاظت](chrome-extension/README.md)
 
-چند پروفایل، HTTPS مستقیم به Tapik Bridge 0.9.5+ با گواهی معتبر، SOCKS5 محلی، حالت کل مرورگر و انتخاب AI / Instagram و سرویس‌های دیگر. Kill Switch پایدار و گزینهٔ همیشه‌روشن با شروع Chrome در 0.2.1 هست. بریج ویندوز 0.9.6+ گواهی IP را خودکار دریافت و تمدید می‌کند و آدرس در پنل **Chrome HTTPS** (پورت 8444) نمایش داده می‌شود: [گواهی خودکار ویندوز](docs/automatic-windows-certificates.md).
+چند پروفایل، HTTPS مستقیم به Behno-VPN Bridge 0.9.5+ با گواهی معتبر، SOCKS5 محلی، حالت کل مرورگر و انتخاب AI / Instagram و سرویس‌های دیگر. Kill Switch پایدار و گزینهٔ همیشه‌روشن با شروع Chrome در 0.2.1 هست. بریج ویندوز 0.9.6+ گواهی IP را خودکار دریافت و تمدید می‌کند و آدرس در پنل **Chrome HTTPS** (پورت 8444) نمایش داده می‌شود: [گواهی خودکار ویندوز](docs/automatic-windows-certificates.md).
 
 > [!NOTE]
 > این اکستنشن هنوز آزمایشی است و فقط از طریق Load unpacked نصب می‌شود؛ حدود حفاظت (مثلاً WebRTC) در [راهنمای اکستنشن](chrome-extension/README.md) آمده است.
@@ -266,12 +266,12 @@ python3 -m tapik_bridge.admin auto-update off       # خاموش کردن
 
 ## 📚 راهنماها
 
-<a href="docs/TapikVPN-catalog.pdf"><img src="docs/images/catalog-cover.png" width="200" align="left" alt="کاتالوگ Tapik VPN"></a>
+<a href="docs/Behno-VPN-catalog.pdf"><img src="docs/images/catalog-cover.png" width="200" align="left" alt="کاتالوگ Behno-VPN"></a>
 
 | راهنما | محتوا |
 | --- | --- |
-| 📘 [کاتالوگ محصول (PDF)](docs/TapikVPN-catalog.pdf) | معرفی کامل برای کاربران و مشتریان |
-| 🌉 [سرور Tapik Bridge](docs/bridge-server.md) | نصب، پنل، کاربران و دستگاه‌ها، پروتکل‌ها، WireGuard، سرورهای OpenVPN/SSTP/L2TP/PPTP، MikroTik، VPN دوبل، مسیر خروج هر سرویس، به‌روزرسانی خودکار |
+| 📘 [کاتالوگ محصول (PDF)](docs/Behno-VPN-catalog.pdf) | معرفی کامل برای کاربران و مشتریان |
+| 🌉 [سرور Behno-VPN Bridge](docs/bridge-server.md) | نصب، پنل، کاربران و دستگاه‌ها، پروتکل‌ها، WireGuard، سرورهای OpenVPN/SSTP/L2TP/PPTP، MikroTik، VPN دوبل، مسیر خروج هر سرویس، به‌روزرسانی خودکار |
 | ☁️ [انتشار اندروید روی Google Drive](docs/google-drive.md) | لینک دانلود مستقیم و محدودیت‌ها |
 | 🗺️ [نقشهٔ راه](ROADMAP.md) | برنامه‌های آینده: همگام‌سازی کاربران از Active Directory |
 | 🐧 [راهنمای کامل لینوکس](docs/linux-guide.md) · [جزئیات فنی](docs/linux-client.md) | نصب از صفر، پروفایل، حالت‌ها، leaktest، systemd، رفع مشکل |

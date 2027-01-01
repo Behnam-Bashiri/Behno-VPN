@@ -100,9 +100,9 @@
 
 | فایل | SHA-256 |
 |---|---|
-| `TapikVPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
-| `TapikVPN-windows-0.9.3.zip` | `45f32d30dc94cd9a08b9853f7b1793af2a61f8083f4aece5566a8ee9d9242cac` |
-| `TapikBridge-server-0.9.3.zip` | `79e9398ebe30f3c3c7883cc46fc84c9c5dc4ae3c4e0bfd0092df657304376d31` |
+| `Behno-VPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
+| `Behno-VPN-windows-0.9.3.zip` | `45f32d30dc94cd9a08b9853f7b1793af2a61f8083f4aece5566a8ee9d9242cac` |
+| `BehnoBridge-server-0.9.3.zip` | `79e9398ebe30f3c3c7883cc46fc84c9c5dc4ae3c4e0bfd0092df657304376d31` |
 
 ---
 
@@ -115,9 +115,9 @@
 
 | فایل | SHA-256 |
 |---|---|
-| `TapikVPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
-| `TapikVPN-windows-0.9.2.zip` | `12337ca798bb6b881cd4730555b29d414f85d8998f797ff6d385345149ac46cf` |
-| `TapikBridge-server-0.9.2.zip` | `4c0d73744d392024ccacab3423d36a7caf96abbd79990781e53f0935218d810f` |
+| `Behno-VPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
+| `Behno-VPN-windows-0.9.2.zip` | `12337ca798bb6b881cd4730555b29d414f85d8998f797ff6d385345149ac46cf` |
+| `BehnoBridge-server-0.9.2.zip` | `4c0d73744d392024ccacab3423d36a7caf96abbd79990781e53f0935218d810f` |
 
 ---
 
@@ -130,9 +130,9 @@
 
 | فایل | SHA-256 |
 |---|---|
-| `TapikVPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
-| `TapikVPN-windows-0.9.1.zip` | `0bba0c37ae1e305e36ca782be22dfcb4363e4f1c3cb6290b3a11042f69975d28` |
-| `TapikBridge-server-0.9.1.zip` | `fcdd00c935b20d5293b505a34dd7aadd21d770c7dd11eedcdc4760ad542c7a4b` |
+| `Behno-VPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
+| `Behno-VPN-windows-0.9.1.zip` | `0bba0c37ae1e305e36ca782be22dfcb4363e4f1c3cb6290b3a11042f69975d28` |
+| `BehnoBridge-server-0.9.1.zip` | `fcdd00c935b20d5293b505a34dd7aadd21d770c7dd11eedcdc4760ad542c7a4b` |
 
 ---
 
@@ -146,9 +146,9 @@
 
 | فایل | SHA-256 |
 |---|---|
-| `TapikVPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
-| `TapikVPN-windows-0.9.0.zip` | `ba1231bc3a3f0744ff5d4550488874057aeae3ce9f7d1589b0b68b5ef83f0e23` |
-| `TapikBridge-server-0.9.0.zip` | `021e77ef43e725fbebd51777d88f7a473d178f42e0efdf73e07dfd7a137baffd` |
+| `Behno-VPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
+| `Behno-VPN-windows-0.9.0.zip` | `ba1231bc3a3f0744ff5d4550488874057aeae3ce9f7d1589b0b68b5ef83f0e23` |
+| `BehnoBridge-server-0.9.0.zip` | `021e77ef43e725fbebd51777d88f7a473d178f42e0efdf73e07dfd7a137baffd` |
 
 ---
 
@@ -163,9 +163,9 @@
 
 | فایل | SHA-256 |
 |---|---|
-| `TapikVPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
-| `TapikVPN-windows-0.7.0.zip` | `55c53d5d5a0fb89eb0d75189f7ee586b0dfe33e22287bf7b1555a2957d0a5c48` |
-| `TapikBridge-server-0.8.0.zip` | `15391e2c6fb8cd4d7dea547386be110e1ac8ba53aa1fb9243d672e0b8666eff7` |
+| `Behno-VPN-android-0.8.0.apk` | `bf1cf89abba94784f15e13285c5f88ad428ed15737e0f7ff5524b35f63f65ff1` |
+| `Behno-VPN-windows-0.7.0.zip` | `55c53d5d5a0fb89eb0d75189f7ee586b0dfe33e22287bf7b1555a2957d0a5c48` |
+| `BehnoBridge-server-0.8.0.zip` | `15391e2c6fb8cd4d7dea547386be110e1ac8ba53aa1fb9243d672e0b8666eff7` |
 
 ---
 
@@ -177,14 +177,14 @@
 
 - **بریج خودش را از GitHub به‌روز می‌کند** (پیش‌فرض روشن، هر ۶ ساعت): بررسی SHA-256، اجرای آزمایشی، نسخهٔ پشتیبان، ری‌استارت در چند ثانیه و بازگشت خودکار اگر نسخهٔ جدید اجرا نشود. کاربران، تنظیمات و گواهی‌ها دست نمی‌خورند.
 - پنل: تب **Updates** با «Update now from GitHub» و روشن/خاموش کردن به‌روزرسانی خودکار. خط فرمان: `admin self-update` و `admin auto-update on|off`.
-- این قابلیت در بریج‌های قدیمی نیست: یک بار `TapikBridge-server-0.7.0.zip` را دستی نصب کنید (فایل‌ها را روی پوشهٔ فعلی کپی کنید؛ `bridge_server.json` و `bridge_data` دست نمی‌خورند).
-- [کاتالوگ محصول (PDF)](../docs/TapikVPN-catalog.pdf) و صفحهٔ اصلی جدید.
+- این قابلیت در بریج‌های قدیمی نیست: یک بار `BehnoBridge-server-0.7.0.zip` را دستی نصب کنید (فایل‌ها را روی پوشهٔ فعلی کپی کنید؛ `bridge_server.json` و `bridge_data` دست نمی‌خورند).
+- [کاتالوگ محصول (PDF)](../docs/Behno-VPN-catalog.pdf) و صفحهٔ اصلی جدید.
 
 | فایل | SHA-256 |
 | --- | --- |
-| `TapikVPN-android-0.6.1.apk` | `663f083d6776e6f55b7d18c9d1848de4cd5d6fd7358f7347b29140d1217897d3` |
-| `TapikVPN-windows-0.7.0.zip` | `55c53d5d5a0fb89eb0d75189f7ee586b0dfe33e22287bf7b1555a2957d0a5c48` |
-| `TapikBridge-server-0.7.0.zip` | `8a36cc51d75416997a1026b2aa57dd13581808462644f515826de5f272d4cf0d` |
+| `Behno-VPN-android-0.6.1.apk` | `663f083d6776e6f55b7d18c9d1848de4cd5d6fd7358f7347b29140d1217897d3` |
+| `Behno-VPN-windows-0.7.0.zip` | `55c53d5d5a0fb89eb0d75189f7ee586b0dfe33e22287bf7b1555a2957d0a5c48` |
+| `BehnoBridge-server-0.7.0.zip` | `8a36cc51d75416997a1026b2aa57dd13581808462644f515826de5f272d4cf0d` |
 
 ---
 
@@ -193,7 +193,7 @@
 ## 0.6.1 (فقط اندروید)
 
 - مصرف باتری اندروید بسیار کمتر شد: keepalive تطبیقی (۳۰ ثانیه با صفحهٔ روشن، ۱۰۰ ثانیه با صفحهٔ خاموش و فقط وقتی ترافیکی نیست)، توقف به‌روزرسانی آمار و اعلان با صفحهٔ خاموش، و تلاش دوبارهٔ تدریجی (تا ۳۰ ثانیه) وقتی اینترنت قطع است.
-- فایل: `TapikVPN-android-0.6.1.apk`. ویندوز و سرور همان 0.6.0 هستند.
+- فایل: `Behno-VPN-android-0.6.1.apk`. ویندوز و سرور همان 0.6.0 هستند.
 
 ---
 
@@ -205,9 +205,9 @@
 
 | فایل | توضیح |
 | --- | --- |
-| `TapikBridge-server-0.6.0.zip` | سرور بریج (ویندوز با پنل، لینوکس) |
-| `TapikVPN-windows-0.6.0.zip` | کلاینت ویندوز (همین فایل بستهٔ ارتقای ویندوز روی بریج هم هست) |
-| `TapikVPN-android-0.6.1.apk` | اندروید 8 به بالا؛ همان کلید امضا، مستقیم روی نسخه‌های قبلی نصب می‌شود |
+| `BehnoBridge-server-0.6.0.zip` | سرور بریج (ویندوز با پنل، لینوکس) |
+| `Behno-VPN-windows-0.6.0.zip` | کلاینت ویندوز (همین فایل بستهٔ ارتقای ویندوز روی بریج هم هست) |
+| `Behno-VPN-android-0.6.1.apk` | اندروید 8 به بالا؛ همان کلید امضا، مستقیم روی نسخه‌های قبلی نصب می‌شود |
 | `latest.json` | اطلاعات آخرین نسخه برای بررسی خودکار به‌روزرسانی از GitHub |
 | `SHA256SUMS.txt` | چک‌سام‌ها |
 

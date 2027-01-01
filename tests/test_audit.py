@@ -9,7 +9,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from tapik_bridge import audit as au
+from behno_vpn_bridge import audit as au
 
 TCP = """  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
    0: 00000000:20FB 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1 1 0000000000000000 100 0 0 10 0
@@ -60,7 +60,7 @@ class BbrTest(unittest.TestCase):
                 if cmd[:2] == ["sysctl", "-p"]:
                     make_proc(proc, cc="bbr", avail="reno cubic bbr", qdisc="fq")
                 return SimpleNamespace(returncode=0, stdout="", stderr="")
-            sysctl, state = os.path.join(d, "90-tapik-bbr.conf"), os.path.join(d, "bbr.json")
+            sysctl, state = os.path.join(d, "90-behno-vpn-bbr.conf"), os.path.join(d, "bbr.json")
             self.assertTrue(au.enable_bbr(run, state, sysctl, proc))
             self.assertEqual(calls[0], ["modprobe", "tcp_bbr"])
             with open(sysctl) as f:
@@ -155,7 +155,7 @@ class SniTest(unittest.TestCase):
 
 class AdminTest(unittest.TestCase):
     def test_bbr_on_needs_yes(self):
-        from tapik_bridge import admin
+        from behno_vpn_bridge import admin
         with tempfile.TemporaryDirectory() as d:
             cfg = os.path.join(d, "bridge_server.json")
             with self.assertRaises(SystemExit) as ctx:

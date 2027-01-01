@@ -1,4 +1,4 @@
-"""tapik_bridge.diagnose: wire formats against RFC vectors, and every probe against loopback servers.
+"""behno_vpn_bridge.diagnose: wire formats against RFC vectors, and every probe against loopback servers.
 No test touches the internet: targets are rewritten to 127.0.0.1."""
 import json
 import os
@@ -10,10 +10,10 @@ import threading
 import time
 import unittest
 
-from tapik_bridge import server as bridge_server
-from tapik_bridge.diagnose import exit_code, load_targets, probes, run, wire
-from tapik_bridge.diagnose.__main__ import parse_bridge
-from tapik_bridge.diagnose.text import format_report
+from behno_vpn_bridge import server as bridge_server
+from behno_vpn_bridge.diagnose import exit_code, load_targets, probes, run, wire
+from behno_vpn_bridge.diagnose.__main__ import parse_bridge
+from behno_vpn_bridge.diagnose.text import format_report
 
 LO = "127.0.0.1"
 
@@ -433,7 +433,7 @@ if __name__ == "__main__":
 
 
 class CommandTest(unittest.TestCase):
-    """`admin doctor` and `tapik-linux doctor` reach the same engine (loopback only)."""
+    """`admin doctor` and `behno-vpn-linux doctor` reach the same engine (loopback only)."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -449,7 +449,7 @@ class CommandTest(unittest.TestCase):
     def test_admin_and_linux_doctor(self):
         import contextlib
         import io
-        from tapik_bridge import admin, linux_client
+        from behno_vpn_bridge import admin, linux_client
         for main, argv in ((admin.main, ["doctor"]),
                            (linux_client.main, ["--profile", os.path.join(self.tmp.name, "none.json"), "doctor"])):
             out = io.StringIO()
@@ -462,10 +462,10 @@ class CommandTest(unittest.TestCase):
 
 # --------------------------------------------------------------------------- phase 2: verdict, redaction, report
 
-from tapik_bridge.diagnose import report_html, verdict  # noqa: E402
-from tapik_bridge.diagnose.bundle import collect, write_bundle  # noqa: E402
-from tapik_bridge.diagnose.redact import mask_ip, redact_report  # noqa: E402
-from tapik_bridge.diagnose.text import format_verdict  # noqa: E402
+from behno_vpn_bridge.diagnose import report_html, verdict  # noqa: E402
+from behno_vpn_bridge.diagnose.bundle import collect, write_bundle  # noqa: E402
+from behno_vpn_bridge.diagnose.redact import mask_ip, redact_report  # noqa: E402
+from behno_vpn_bridge.diagnose.text import format_verdict  # noqa: E402
 
 
 def chk(cid, group, status, **data):

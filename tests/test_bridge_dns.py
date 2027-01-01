@@ -11,7 +11,7 @@ import unittest
 
 import test_regressions as regression
 from test_regressions import app, ns
-from tapik_bridge.protocol import encode_address
+from behno_vpn_bridge.protocol import encode_address
 
 CORE = os.environ.get('SINGBOX_TEST_BINARY', '')
 
@@ -27,7 +27,7 @@ class FullBridgeDNS(unittest.IsolatedAsyncioTestCase):
         client.listen_port = 0
         await client.start_async()
         obj = app({'route_mode':'full','bypass_updates':False})
-        obj.active_protocol = 'Tapik Bridge'
+        obj.active_protocol = 'Behno-VPN Bridge'
         cfg = ns['build_singbox_config_from_outbound']({
             'type':'socks','tag':'proxy','server':'127.0.0.1','server_port':client.listen_port})
         cfg = obj._apply_route_policy(cfg, ipv6_ok=False)

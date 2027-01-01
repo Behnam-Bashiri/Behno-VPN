@@ -19,8 +19,8 @@ from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from cryptography.x509.oid import NameOID  # noqa: E402
 
-from tapik_bridge import dnsconfig, dohresolve  # noqa: E402
-from tapik_bridge.diagnose import wire  # noqa: E402
+from behno_vpn_bridge import dnsconfig, dohresolve  # noqa: E402
+from behno_vpn_bridge.diagnose import wire  # noqa: E402
 
 
 def make_cert(directory, ips):
@@ -172,7 +172,7 @@ class DohResolverTest(unittest.IsolatedAsyncioTestCase):
             tcp.close()
 
     async def test_bridge_uses_doh_when_configured(self):
-        from tapik_bridge.server import BridgeServer
+        from behno_vpn_bridge.server import BridgeServer
         self.assertIsNone(dohresolve.DohResolver.from_config({}))
         r = dohresolve.DohResolver.from_config({"dns_mode": "doh", "doh_servers": ["9.9.9.9"], "dns_tcp53": True})
         self.assertEqual((r.servers, r.tcp53), (["9.9.9.9"], True))

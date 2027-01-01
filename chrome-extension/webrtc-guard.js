@@ -2,7 +2,7 @@
 // HTTP(S) frame, including inherited-origin frames. Existing tabs must be reloaded.
 (() => {
   const blocked = function () {
-    throw new DOMException('WebRTC is disabled while Tapik VPN protection is on.', 'NotAllowedError');
+    throw new DOMException('WebRTC is disabled while Behno-VPN protection is on.', 'NotAllowedError');
   };
   for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection']) {
     try { Object.defineProperty(globalThis, name, { value: blocked, writable: false, configurable: false }); }

@@ -127,7 +127,7 @@ export function buildPAC(state, profile) {
     ? `${profile.kind === 'https' ? 'HTTPS' : 'SOCKS5'} ${profile.host.includes(':') ? `[${profile.host}]` : profile.host}:${profile.port}`
     : 'PROXY 127.0.0.1:9'; // unreadable armed state: fail closed, never clear protection
   const { domains, cidrs } = destinations(state);
-  return `// TapikVPN: locally bundled policy; never sends destination DNS from PAC.\n` +
+  return `// Behno-VPN: locally bundled policy; never sends destination DNS from PAC.\n` +
     [normalizeHost, domainMatches, ipv4, ipv6, cidrMatches].map(f => f.toString()).join('\n') +
     `\nfunction FindProxyForURL(url, host) {\n` +
     ` host = normalizeHost(host);\n` +

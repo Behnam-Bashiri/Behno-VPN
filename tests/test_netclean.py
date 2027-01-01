@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from tapik_bridge import netclean as nc
+from behno_vpn_bridge import netclean as nc
 
 RULES = [
     {"priority": 0, "src": "all", "table": "local"},
@@ -20,13 +20,13 @@ ROUTES = [
     {"dst": "default", "gateway": "192.168.1.1", "dev": "eth0", "protocol": "dhcp", "metric": 100, "flags": []},
     {"dst": "192.168.1.0/24", "dev": "eth0", "protocol": "kernel", "scope": "link", "prefsrc": "192.168.1.5"},
     {"type": "blackhole", "dst": "0.0.0.0/1", "flags": []},
-    {"dst": "default", "dev": "tapik0", "table": "2022", "flags": []},
+    {"dst": "default", "dev": "behno-vpn0", "table": "2022", "flags": []},
     {"dst": "10.8.0.0/24", "dev": "tun0", "flags": []},
 ]
 ADDRS = [
     {"ifname": "lo", "addr_info": [{"family": "inet", "local": "127.0.0.1", "prefixlen": 8}]},
     {"ifname": "eth0", "addr_info": [{"family": "inet", "local": "192.168.1.5", "prefixlen": 24}]},
-    {"ifname": "tapik0", "addr_info": [{"family": "inet", "local": "172.19.0.1", "prefixlen": 30}]},
+    {"ifname": "behno-vpn0", "addr_info": [{"family": "inet", "local": "172.19.0.1", "prefixlen": 30}]},
     {"ifname": "br-1a2b", "addr_info": [{"family": "inet", "local": "172.19.0.1", "prefixlen": 16}]},
     {"ifname": "docker0", "addr_info": [{"family": "inet", "local": "172.17.0.1", "prefixlen": 16}]},
 ]
@@ -88,19 +88,19 @@ def ids(findings):
 
 class LinuxScanTest(unittest.TestCase):
     def test_leftovers_found_and_labelled(self):
-        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["tapik_ks", "filter"], connected=False,
+        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["behno_vpn_ks", "filter"], connected=False,
                               singbox_ours=True, nm_present=True, nm_unmanaged=False)
         by = {}
         for f in found:
             by.setdefault(f["id"], []).append(f)
-        self.assertTrue(by["tapik_link"][0]["ours"])
-        self.assertTrue(by["tapik_nft"][0]["ours"])
+        self.assertTrue(by["behno_vpn_link"][0]["ours"])
+        self.assertTrue(by["behno_vpn_nft"][0]["ours"])
         self.assertEqual(len(by["singbox_rule"]), 2)
         self.assertTrue(all(f["ours"] for f in by["singbox_rule"]))
         self.assertEqual(by["singbox_rule"][1]["fix"][0],
                          ["ip", "-4", "rule", "del", "priority", "9001", "not", "from", "all", "table", "2022"])
         self.assertEqual(by["singbox_route"][0]["fix"][0],
-                         ["ip", "-4", "route", "del", "0.0.0.0/0", "dev", "tapik0", "table", "2022"])
+                         ["ip", "-4", "route", "del", "0.0.0.0/0", "dev", "behno-vpn0", "table", "2022"])
         wg = by["wg_quick_rule"]
         self.assertEqual(len(wg), 2)                       # fwmark rule and the suppress_prefixlength rule
         self.assertFalse(any(f["ours"] for f in wg))
@@ -122,9 +122,9 @@ class LinuxScanTest(unittest.TestCase):
         self.assertFalse(any(f["ours"] for f in found if f["id"].startswith("singbox")))
 
     def test_running_session_untouched(self):
-        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["tapik_ks"], connected=True, singbox_ours=True,
+        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["behno_vpn_ks"], connected=True, singbox_ours=True,
                               nm_present=True, nm_unmanaged=True)
-        self.assertFalse({"tapik_link", "tapik_nft", "singbox_rule", "singbox_route"} & set(ids(found)))
+        self.assertFalse({"behno_vpn_link", "behno_vpn_nft", "singbox_rule", "singbox_route"} & set(ids(found)))
 
     def test_wg_rules_kept_while_wireguard_is_up(self):
         addrs = ADDRS + [{"ifname": "wg0", "addr_info": []}]
@@ -133,12 +133,12 @@ class LinuxScanTest(unittest.TestCase):
     def test_collect_linux_with_fake_commands(self):
         out = {("ip", "-j", "-4", "rule"): json.dumps(RULES), ("ip", "-j", "addr"): json.dumps(ADDRS),
                ("ip", "-j", "-4", "route", "show", "table", "all"): json.dumps(ROUTES),
-               ("nft", "list", "tables"): "table inet tapik_ks\ntable ip nat\n"}
+               ("nft", "list", "tables"): "table inet behno_vpn_ks\ntable ip nat\n"}
 
         def run(cmd):
             return SimpleNamespace(returncode=0, stdout=out.get(tuple(cmd), "[]"), stderr="")
         found = nc.collect_linux(run, state={"pid": 1, "singbox_pid": 2}, pid_alive=lambda pid: False)
-        self.assertIn("tapik_nft", ids(found))
+        self.assertIn("behno_vpn_nft", ids(found))
         self.assertTrue(next(f for f in found if f["id"] == "singbox_rule")["ours"])
 
 
@@ -166,7 +166,7 @@ class WindowsScanTest(unittest.TestCase):
         pers = [f for f in found if f["id"] == "stale_persistent_route"]
         self.assertEqual([f["fix"][0][2] for f in pers], ["172.16.0.0"])       # 10/8 via a LAN gateway is kept
         self.assertEqual(pers[0]["undo"][0][:2], ["route", "-p"])
-        fw = [f for f in found if f["id"] == "tapik_fw_rules"]
+        fw = [f for f in found if f["id"] == "behno_vpn_fw_rules"]
         self.assertTrue(fw[0]["ours"])
         self.assertIn("2 Kill Switch", fw[0]["detail"])
         self.assertFalse(any(f["ours"] for f in found if "route" in f["id"]))
@@ -176,7 +176,7 @@ class WindowsScanTest(unittest.TestCase):
         found = nc.windows_scan(routes, ["192.168.1.5/24", "10.8.0.6/24"], ["MyVPN_KS_AllowLAN"])
         self.assertNotIn("stale_default_route", ids(found))
         found = nc.windows_scan(routes, ["192.168.1.5/24"], ["MyVPN_KS_AllowLAN"], ks_recovery=True)
-        self.assertNotIn("tapik_fw_rules", ids(found))
+        self.assertNotIn("behno_vpn_fw_rules", ids(found))
         found = nc.windows_scan(routes, ["192.168.1.5/24"], ["MyVPN_KS_AllowLAN"], connected=True)
         self.assertEqual(ids(found), ["stale_persistent_route"])
 
@@ -196,7 +196,7 @@ class DnsCacheTest(unittest.TestCase):
 
 class ApplyTest(unittest.TestCase):
     def test_apply_ours_only_then_undo(self):
-        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["tapik_ks"], singbox_ours=True)
+        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["behno_vpn_ks"], singbox_ours=True)
         calls = []
 
         def run(cmd):
@@ -209,7 +209,7 @@ class ApplyTest(unittest.TestCase):
             self.assertFalse(os.path.exists(backup))
             done, skipped = nc.apply(found, run, backup_path=backup)
             self.assertTrue(all(f["ours"] for f in done))
-            self.assertIn(["nft", "delete", "table", "inet", "tapik_ks"], calls)
+            self.assertIn(["nft", "delete", "table", "inet", "behno_vpn_ks"], calls)
             self.assertFalse(any("51820" in c or "blackhole" in c for c in calls))
             calls.clear()
             n = nc.undo_last(run, backup)
@@ -222,12 +222,12 @@ class ApplyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "conf.d", nc.NM_UNMANAGED_FILE)
             for f in found:
-                f["fix"] = [[c[0], path, c[2]] if c[0] == "tapik-write" else c for c in f["fix"]]
+                f["fix"] = [[c[0], path, c[2]] if c[0] == "behno-vpn-write" else c for c in f["fix"]]
                 f["undo"] = [["rm", "-f", path]]
             calls = []
             nc.apply(found, lambda c: calls.append(c) or SimpleNamespace(returncode=0), backup_path=os.path.join(d, "b.json"))
             with open(path, encoding="utf-8") as fh:
-                self.assertIn("interface-name:tapik0", fh.read())
+                self.assertIn("interface-name:behno-vpn0", fh.read())
             self.assertEqual(calls, [["nmcli", "general", "reload"]])
             nc.undo_last(lambda c: SimpleNamespace(returncode=0), os.path.join(d, "b.json"))
             self.assertFalse(os.path.exists(path))
@@ -236,7 +236,7 @@ class ApplyTest(unittest.TestCase):
         found = nc.linux_scan(RULES, ROUTES, ADDRS, [])
         done, _ = nc.apply(found, None, dry_run=True)
         lines = nc.report(found, done, dry_run=True)
-        self.assertTrue(any(line.startswith("[Clean] would clean: interface tapik0") for line in lines))
+        self.assertTrue(any(line.startswith("[Clean] would clean: interface behno-vpn0") for line in lines))
         self.assertTrue(any("found (not changed)" in line for line in lines))
         self.assertIn("--all", lines[-1])
 
@@ -244,8 +244,8 @@ class ApplyTest(unittest.TestCase):
 class LinuxClientCleanTest(unittest.TestCase):
     def test_before_connect_keeps_fail_closed_lock(self):
         from unittest.mock import patch
-        from tapik_bridge import linux_client as lc
-        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["tapik_ks"], singbox_ours=True)
+        from behno_vpn_bridge import linux_client as lc
+        found = nc.linux_scan(RULES, ROUTES, ADDRS, ["behno_vpn_ks"], singbox_ours=True)
         calls, logs = [], []
         with tempfile.TemporaryDirectory() as d, \
                 patch.object(lc.netclean, "collect_linux", lambda *a: [dict(f) for f in found]), \
@@ -253,13 +253,13 @@ class LinuxClientCleanTest(unittest.TestCase):
                 patch.object(lc, "CLEAN_BACKUP", os.path.join(d, "b.json")), \
                 patch.object(lc, "log", logs.append):
             lc.clean(before_connect=True)
-            self.assertNotIn(["nft", "delete", "table", "inet", "tapik_ks"], calls)
-            self.assertIn(["ip", "link", "delete", "tapik0"], calls)
+            self.assertNotIn(["nft", "delete", "table", "inet", "behno_vpn_ks"], calls)
+            self.assertIn(["ip", "link", "delete", "behno-vpn0"], calls)
             self.assertFalse(any("51820" in c for c in calls))
             self.assertTrue(any("clean --all" in line for line in logs))
             calls.clear()
             lc.clean(include_foreign=True)
-            self.assertIn(["nft", "delete", "table", "inet", "tapik_ks"], calls)
+            self.assertIn(["nft", "delete", "table", "inet", "behno_vpn_ks"], calls)
             self.assertTrue(any("51820" in c for c in calls))
 
 

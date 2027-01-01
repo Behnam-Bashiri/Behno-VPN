@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tapik_bridge import qr  # noqa: E402
+from behno_vpn_bridge import qr  # noqa: E402
 
 
 def digest(matrix):
@@ -82,7 +82,7 @@ class EncoderTest(unittest.TestCase):
 
 class AdminTest(unittest.TestCase):
     def test_links_qr(self):
-        from tapik_bridge import admin
+        from behno_vpn_bridge import admin
         with tempfile.TemporaryDirectory() as d:
             cfg = os.path.join(d, "bridge_server.json")
             with patch("builtins.print"):

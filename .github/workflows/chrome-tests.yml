@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: chrome-extension
     env:
-      TAPIK_BROWSER_OUTPUT: ${{ github.workspace }}/chrome-browser-results
+      BEHNO_VPN_BROWSER_OUTPUT: ${{ github.workspace }}/chrome-browser-results
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

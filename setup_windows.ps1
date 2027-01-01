@@ -1,5 +1,5 @@
 <#
-    TapikVPN Windows setup.
+    Behno-VPN Windows setup.
     Checks what the client or the bridge server needs and installs whatever is missing:
       client : Python (with tkinter), customtkinter, sing-box; Tor / OpenVPN when a profile uses them
       server : Python, cryptography, Windows Firewall rule for the bridge
@@ -26,7 +26,7 @@ $AppDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $BinDir = Join-Path $AppDir 'bin'
 $CacheDir = Join-Path $AppDir 'setup_cache'
 $LogFile = Join-Path $AppDir 'setup.log'
-$PythonFile = Join-Path $AppDir '.tapik_python'
+$PythonFile = Join-Path $AppDir '.behno_vpn_python'
 
 $PythonVersion = '3.12.10'
 $SingBoxVersion = '1.12.25'   # client configs use the sing-box 1.12 format
@@ -37,7 +37,7 @@ $SingBoxSha256 = @{
 }
 $OpenVpnVersion = '2.6.15-I001'
 $TorFallbackVersion = '16.0.4'
-$FirewallRule = 'TapikBridge'
+$FirewallRule = 'BehnoBridge'
 
 $Only = @($Only | ForEach-Object { $_ -split '[,; ]' } | Where-Object { $_ } | ForEach-Object { $_.ToLower() })
 
@@ -421,14 +421,14 @@ function New-AppShortcut([string]$Folder, [string]$Name, [string]$Target, [strin
 
 function Install-Shortcuts {
     if ($Role -eq 'client') {
-        $name = 'TapikVPN'; $target = Join-Path $AppDir 'run.bat'; $icon = Join-Path $AppDir 'assets\tapik.ico'
-        $desc = 'TapikVPN client'
+        $name = 'Behno-VPN'; $target = Join-Path $AppDir 'run.bat'; $icon = Join-Path $AppDir 'assets\behno-vpn.ico'
+        $desc = 'Behno-VPN client'
     } else {
-        $name = 'Tapik Bridge'; $target = Join-Path $AppDir 'bridge_server.bat'; $icon = Join-Path $AppDir 'assets\bridge.ico'
-        $desc = 'Tapik Bridge server panel'
+        $name = 'Behno-VPN Bridge'; $target = Join-Path $AppDir 'bridge_server.bat'; $icon = Join-Path $AppDir 'assets\bridge.ico'
+        $desc = 'Behno-VPN Bridge server panel'
     }
     $desktop = [Environment]::GetFolderPath('Desktop')
-    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'TapikVPN'
+    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Behno-VPN'
     New-Dir $menu
     New-AppShortcut $desktop $name $target $icon $desc
     New-AppShortcut $menu $name $target $icon $desc
@@ -454,7 +454,7 @@ function Get-ProfileProtocols {
 
 Set-Location $AppDir
 New-Dir $CacheDir
-Write-Log "TapikVPN setup ($Role) in $AppDir, $(Get-Arch), PowerShell $($PSVersionTable.PSVersion)"
+Write-Log "Behno-VPN setup ($Role) in $AppDir, $(Get-Arch), PowerShell $($PSVersionTable.PSVersion)"
 
 if ($Only.Count -gt 0) {
     $steps = $Only

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tapik VPN</string>
+    <string name="app_name">Behno-VPN</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
     <string name="add_profile">Add bridge</string>
@@ -23,7 +23,7 @@
     <string name="status_connected">Connected</string>
     <string name="status_error">Error</string>
     <string name="always_on">Block connections without VPN</string>
-    <string name="always_on_help">For zero leaks, open VPN settings, tap the gear next to Tapik VPN and enable \"Always-on VPN\" and \"Block connections without VPN\".</string>
+    <string name="always_on_help">For zero leaks, open VPN settings, tap the gear next to Behno-VPN and enable \"Always-on VPN\" and \"Block connections without VPN\".</string>
     <string name="location">Exit location</string>
     <string name="check_location">Check</string>
     <string name="log">Log</string>
@@ -55,7 +55,7 @@
     <string name="later">Later</string>
     <string name="downloading">Downloading update… %1$d%%</string>
     <string name="up_to_date">You have the latest version (%1$s).</string>
-    <string name="allow_installs">Allow Tapik VPN to install apps, then tap the update again.</string>
+    <string name="allow_installs">Allow Behno-VPN to install apps, then tap the update again.</string>
     <string name="version_label">Version %1$s</string>
     <string name="connected_for">Connected · %1$s</string>
     <string name="copied">Copied</string>
@@ -89,15 +89,15 @@
     <string name="share_password">Password (optional)</string>
     <string name="import_link">Import vless:// / trojan:// link or WireGuard config from clipboard</string>
     <string name="transport">Protocol</string>
-    <string name="transport_tapik">Tapik bridge (recommended)</string>
-    <string name="transport_vless">Tapik bridge via VLESS</string>
-    <string name="transport_trojan">Tapik bridge via Trojan</string>
+    <string name="transport_behno_vpn">Behno-VPN bridge (recommended)</string>
+    <string name="transport_vless">Behno-VPN bridge via VLESS</string>
+    <string name="transport_trojan">Behno-VPN bridge via Trojan</string>
     <string name="transport_vless_link">VLESS server (UUID in Password)</string>
     <string name="transport_trojan_link">Trojan server (password)</string>
     <string name="link_imported">Link imported. Check the fields and save.</string>
     <string name="link_invalid">Link not supported: %1$s</string>
     <string name="fields_required_link">Server, port and the UUID / password are required.</string>
-    <string name="transport_wireguard">Tapik bridge via WireGuard (UDP)</string>
+    <string name="transport_wireguard">Behno-VPN bridge via WireGuard (UDP)</string>
     <string name="transport_wireguard_link">WireGuard config (.conf)</string>
     <string name="import_conf">Import WireGuard .conf file</string>
     <string name="wg_conf_hint">WireGuard config: [Interface] … [Peer] …</string>
@@ -107,7 +107,7 @@
     <string name="update_message_github">A new version (%1$s) is published on GitHub. This is %2$s.</string>
     <string name="transport_sstp">SSTP server</string>
     <string name="transport_l2tp">L2TP / IPsec server</string>
-    <string name="transport_pptp">PPTP server (through a Tapik bridge)</string>
+    <string name="transport_pptp">PPTP server (through a Behno-VPN bridge)</string>
     <string name="transport_openvpn">OpenVPN config (.ovpn)</string>
     <string name="transport_tor">Tor network</string>
     <string name="import_ovpn">Import OpenVPN .ovpn file</string>
@@ -115,13 +115,13 @@
     <string name="ovpn_invalid">Not an OpenVPN config (no "remote" line).</string>
     <string name="sstp_pin_hint">Certificate SHA-256 (empty = normal check, * = accept any)</string>
     <string name="l2tp_psk_hint">IPsec pre-shared key (empty = L2TP without IPsec)</string>
-    <string name="pptp_via">Relay through this Tapik bridge profile</string>
-    <string name="pptp_no_bridge">PPTP needs a Tapik bridge profile first (Android apps cannot send GRE).</string>
+    <string name="pptp_via">Relay through this Behno-VPN bridge profile</string>
+    <string name="pptp_no_bridge">PPTP needs a Behno-VPN bridge profile first (Android apps cannot send GRE).</string>
     <string name="tor_bridges">Bridges (to reach Tor where it is blocked)</string>
     <string name="tor_custom_hint">Bridge lines, one per line: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
     <string name="note_sstp">Microsoft SSTP over HTTPS (TCP 443). MS-CHAPv2, PAP and CHAP are supported.</string>
     <string name="note_l2tp">L2TP over UDP 1701, with IPsec (IKEv1, pre-shared key, UDP 4500) when a key is set.</string>
-    <string name="note_pptp">PPTP uses GRE, which Android apps cannot send; the chosen Tapik bridge sends it for you (the bridge needs root or CAP_NET_RAW). PPTP encryption (MPPE) is weak: use it only when nothing else works.</string>
+    <string name="note_pptp">PPTP uses GRE, which Android apps cannot send; the chosen Behno-VPN bridge sends it for you (the bridge needs root or CAP_NET_RAW). PPTP encryption (MPPE) is weak: use it only when nothing else works.</string>
     <string name="note_openvpn">Paste or import a .ovpn file. Username and password are only needed if the config uses auth-user-pass.</string>
     <string name="note_tor">Tor inside the app. TCP and DNS go through Tor; other UDP (voice calls, QUIC) cannot. The first connection takes a minute or two.</string>
     <string name="tor_none">None (direct)</string>

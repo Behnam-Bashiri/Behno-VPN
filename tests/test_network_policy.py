@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from tapik_bridge.windows_network import FirewallPolicy, ProxyState, ps_literal
-from tapik_bridge import vpnserver
-from tapik_bridge.update_paths import archive_path
+from behno_vpn_bridge.windows_network import FirewallPolicy, ProxyState, ps_literal
+from behno_vpn_bridge import vpnserver
+from behno_vpn_bridge.update_paths import archive_path
 from test_regressions import app, ns
 
 
@@ -122,7 +122,7 @@ class DNSPolicyTests(unittest.TestCase):
 
     def test_full_bridge_uses_fakeip_with_remote_name_resolution(self):
         obj = app({'route_mode':'full', 'bypass_updates':False})
-        obj.active_protocol = 'Tapik Bridge'
+        obj.active_protocol = 'Behno-VPN Bridge'
         config = ns['build_singbox_config_from_outbound']({'type':'socks','tag':'proxy','server':'127.0.0.1','server_port':10808})
         result = obj._apply_route_policy(config, ipv6_ok=False)
         self.assertTrue(obj.fakeip_used)
@@ -133,7 +133,7 @@ class DNSPolicyTests(unittest.TestCase):
 
     def test_selected_services_keeps_isp_dns_for_unselected_sites(self):
         obj = app({'route_mode':'services','services':['ai']})
-        obj.active_protocol = 'Tapik Bridge'
+        obj.active_protocol = 'Behno-VPN Bridge'
         config = ns['build_singbox_config_from_outbound']({'type':'socks','tag':'proxy','server':'127.0.0.1','server_port':10808})
         with patch.dict(ns, physical_dns_servers=lambda:['192.0.2.53'],physical_has_ipv6=lambda:False):
             result = obj._apply_route_policy(config)
@@ -163,8 +163,8 @@ class ArchivePathTests(unittest.TestCase):
                 self.assertIsNone(archive_path(name, ['settings.json']))
 
     def test_server_protected_aliases(self):
-        for name in ['TapikBridge/./bridge_server.json','./TapikBridge/BRIDGE_SERVER.JSON','TapikBridge/bridge_data/secret.json']:
-            self.assertIsNone(archive_path(name,['bridge_server.json'],['bridge_data/'],'TapikBridge/'))
+        for name in ['BehnoBridge/./bridge_server.json','./BehnoBridge/BRIDGE_SERVER.JSON','BehnoBridge/bridge_data/secret.json']:
+            self.assertIsNone(archive_path(name,['bridge_server.json'],['bridge_data/'],'BehnoBridge/'))
 
 
 class IpsecTests(unittest.IsolatedAsyncioTestCase):

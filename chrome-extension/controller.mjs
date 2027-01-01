@@ -2,7 +2,7 @@ import { DEFAULTS, CHECK_URL, validateProfile, validatePolicy, proxyConfig, norm
 import { NetworkGate } from './network-gate.mjs';
 import { diagnose } from './diagnose.mjs';
 
-const GUARD_ID = 'tapik-webrtc';
+const GUARD_ID = 'behno-vpn-webrtc';
 const OWNED = new Set(['controllable_by_this_extension', 'controlled_by_this_extension']);
 const copy = value => structuredClone(value);
 
@@ -88,7 +88,7 @@ export class Controller {
       await this.api.proxy.settings.set({ value: proxyConfig(state, profile), scope:'regular' });
       await this.guard();
       if (!profile || state.configurationError) throw Error('تنظیمات قابل خواندن نیست؛ ترافیک مسدود ماند. پروفایل را اصلاح کنید.');
-      await this.api.alarms.create('tapik-maintain', { periodInMinutes: 0.5 });
+      await this.api.alarms.create('behno-vpn-maintain', { periodInMinutes: 0.5 });
     } catch (error) {
       await this.gate.arm(state.killSwitch).catch(() => {});
       const control = await this.api.proxy.settings.get({incognito:false});
@@ -137,12 +137,12 @@ export class Controller {
     const state = await this.read();
     if (!state.enabled) return;
     await this.gate.ensure(state.killSwitch);
-    await this.api.alarms.create('tapik-maintain', { periodInMinutes: 0.5 });
+    await this.api.alarms.create('behno-vpn-maintain', { periodInMinutes: 0.5 });
     if (!check && Date.now() - this.lastSetupErrorAt < 2000) return;
     const current = await this.api.proxy.settings.get({ incognito: false });
     if (current.levelOfControl === 'controlled_by_other_extensions' || current.levelOfControl === 'not_controllable') {
       await this.gate.close();
-      this.status = { phase: 'conflict', message: 'کنترل پراکسی از Tapik گرفته شده؛ حفاظت تأیید نیست.', ip: null };
+      this.status = { phase: 'conflict', message: 'کنترل پراکسی از Behno-VPN گرفته شده؛ حفاظت تأیید نیست.', ip: null };
       await this.badge('!', '#BA3A45');
       return;
     }
@@ -166,7 +166,7 @@ export class Controller {
       if ((await setting.get({})).levelOfControl === 'controlled_by_this_extension') await setting.clear({ scope: 'regular' });
     }
     await this.gate.clear();
-    await this.api.alarms.clear('tapik-maintain');
+    await this.api.alarms.clear('behno-vpn-maintain');
     this.status = { phase: 'idle', message: '', checkedAt: null, ip: null };
     await this.badge('', '#757184');
   }
@@ -178,7 +178,7 @@ export class Controller {
     const gateInstalled = await this.gate.installed();
     const owned = control.levelOfControl === 'controlled_by_this_extension';
     let status = this.status;
-    if (state.enabled && !owned) status = { phase: 'conflict', ip: null, message: 'پراکسی در کنترل Tapik نیست؛ حفاظت تأیید نیست.' };
+    if (state.enabled && !owned) status = { phase: 'conflict', ip: null, message: 'پراکسی در کنترل Behno-VPN نیست؛ حفاظت تأیید نیست.' };
     else if (state.enabled && state.killSwitch && !gateOpen) status = { phase: 'blocked', ip: null, message: this.status.message || 'Kill Switch فعال است؛ درخواست‌های وب تا تأیید بریج مسدودند.' };
     else if (state.enabled && status.phase === 'idle') status = { phase: 'armed', ip: null, message: 'حفاظت فعال است؛ بررسی اتصال را بزنید.' };
     return { ...state, profiles: state.profiles.map(({ password, ...p }) => ({ ...p, hasPassword: Boolean(password) })),

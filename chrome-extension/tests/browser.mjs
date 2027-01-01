@@ -9,7 +9,7 @@ import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const output=process.env.TAPIK_BROWSER_OUTPUT || join(tmpdir(),'tapik-chrome-browser-results');
+const output=process.env.BEHNO_VPN_BROWSER_OUTPUT || join(tmpdir(),'behno-vpn-chrome-browser-results');
 await mkdir(output,{recursive:true});
 const fixture=spawn(process.env.PYTHON || 'python3',[join(root,'tests/bridge_fixture.py')],{stdio:['pipe','pipe','inherit']});
 const lines=createInterface({input:fixture.stdout}), waiting=[], queued=[];
@@ -19,7 +19,7 @@ const request=async type=>{fixture.stdin.write(JSON.stringify({type})+'\n');retu
 const setup=await next(), profiles=[], contexts=[], errors=[];
 
 async function launch({dir,trust=true}={}) {
-  if(!dir){dir=await mkdtemp(join(tmpdir(),'tapik-mv3-'));profiles.push(dir);}
+  if(!dir){dir=await mkdtemp(join(tmpdir(),'behno-vpn-mv3-'));profiles.push(dir);}
   const args=[`--disable-extensions-except=${root}`,`--load-extension=${root}`,'--no-sandbox',
     '--disable-background-networking','--disable-component-update','--host-resolver-rules=MAP * 127.0.0.1'];
   // Fixture-only certificate trust, never an extension capability.

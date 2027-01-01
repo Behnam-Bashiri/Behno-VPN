@@ -9,10 +9,10 @@ import sys
 import tempfile
 import unittest
 import uuid
-from tapik_bridge import auto_cert as ac
+from behno_vpn_bridge import auto_cert as ac
 
 
-@unittest.skipUnless(sys.platform == 'win32' and os.environ.get('TAPIK_WINDOWS_CERT_SMOKE') == '1',
+@unittest.skipUnless(sys.platform == 'win32' and os.environ.get('BEHNO_VPN_WINDOWS_CERT_SMOKE') == '1',
                      'Windows admin smoke tests are explicitly enabled in CI')
 class WindowsCertificateSmoke(unittest.TestCase):
     def test_secure_acl_pinned_tool_and_real_firewall_watchdog(self):
@@ -54,7 +54,7 @@ class WindowsCertificateSmoke(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             marker = Path(d) / 'child.pid'
             child_code = f"import os,time; from pathlib import Path; Path({str(marker)!r}).write_text(str(os.getpid())); time.sleep(60)"
-            parent_code = f"from tapik_bridge.auto_cert import run_process; run_process([{sys.executable!r}, '-c', {child_code!r}], 60)"
+            parent_code = f"from behno_vpn_bridge.auto_cert import run_process; run_process([{sys.executable!r}, '-c', {child_code!r}], 60)"
             parent = subprocess.Popen([sys.executable, '-c', parent_code])
             child_pid = None
             try:

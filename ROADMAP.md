@@ -13,7 +13,7 @@
 - حالت کل مرورگر یا فقط سرویس‌های منتخب: AI، Instagram/Meta، Telegram، YouTube و دامنه‌های دلخواه.
 - نسخهٔ اولیه با Manifest V3 و HTTPS/HTTP Proxy، PAC و احراز هویت پراکسی؛ HTTPS به گواهی معتبر روی دامنهٔ سرور نیاز دارد. قبل از ساخت، سازگاری challenge احراز هویت Bridge با Chrome تست شود.
 - SOCKS5 فقط در صورتی ارائه شود که محدودیت احراز هویت Chrome با سرور سازگار باشد؛ نباید پروفایل ناممکن در رابط نمایش داده شود.
-- پروتکل Tapik روی WebSocket، Tor، WireGuard و تونل‌های دیگر از طریق برنامهٔ همراه و Native Messaging قابل بررسی‌اند؛ JavaScript اکستنشن به‌تنهایی TCP/UDP خام یا TUN سیستم ایجاد نمی‌کند.
+- پروتکل Behno-VPN روی WebSocket، Tor، WireGuard و تونل‌های دیگر از طریق برنامهٔ همراه و Native Messaging قابل بررسی‌اند؛ JavaScript اکستنشن به‌تنهایی TCP/UDP خام یا TUN سیستم ایجاد نمی‌کند.
 - حفاظت اکستنشن شامل ترافیک Chrome است؛ تغییرات سطح سیستم، پوشش WebRTC/QUIC، رفتار DNS، مرور خصوصی و حالت fail-closed باید جداگانه تست و در رابط توضیح داده شوند.
 - **شرط پذیرش Gemini:** خروجی HTTPS مستقیم به خود Bridge با گواهی معتبر، resolve نام روی Bridge، پوشش دامنه‌های وابستهٔ Gemini و Google، جلوگیری از WebRTC غیرپراکسی و بازگشت مستقیم هنگام قطع Bridge. تست با capture شبکه، DNS و WebRTC در حالت AI-only و Always-on انجام شود؛ صرف نمایش IP خارجی کافی نیست. محدودیت‌های منطقه/حساب Google جدا از نشت شبکه گزارش شوند.
 

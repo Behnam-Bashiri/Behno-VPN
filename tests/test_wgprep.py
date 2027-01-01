@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from tapik_bridge import wireguard, wgprep  # noqa: E402
+from behno_vpn_bridge import wireguard, wgprep  # noqa: E402
 
 CONF = """[Interface]
 PrivateKey = cHJpdmF0ZQ==
@@ -53,7 +53,7 @@ class WgPrepTest(unittest.TestCase):
         self.assertTrue(any(n.startswith("Endpoint vpn.example.com: not resolved") for n in notes))
 
     def test_result_still_parses_for_sing_box(self):
-        from tapik_bridge.links import parse_wireguard_conf
+        from behno_vpn_bridge.links import parse_wireguard_conf
         text, _ = wgprep.prepare(CONF.replace("cHJpdmF0ZQ==", "eA=="), resolve=lambda n: ["203.0.113.7"])
         ep = parse_wireguard_conf(text)
         self.assertEqual(ep["mtu"], 1280)
@@ -86,7 +86,7 @@ class WireGuardDefaultsTest(unittest.TestCase):
         self.assertEqual(wireguard.safe_defaults(old), [])
 
     def test_conf_and_mikrotik_use_keepalive(self):
-        from tapik_bridge import vpnserver
+        from behno_vpn_bridge import vpnserver
         info = {"port": 51820, "public_key": "P", "private_key": "K", "address": "10.77.0.2", "dns": "1.1.1.1",
                 "mtu": 1280, "keepalive": 0}
         conf = wireguard.client_conf(info, "203.0.113.5", "u")
@@ -99,7 +99,7 @@ class WireGuardDefaultsTest(unittest.TestCase):
         self.assertIn("mtu=1280", script)
 
     def test_admin_safe_defaults_command(self):
-        from tapik_bridge import admin
+        from behno_vpn_bridge import admin
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "bridge_server.json")
             with open(path, "w") as f:

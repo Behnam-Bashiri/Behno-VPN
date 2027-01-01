@@ -15,18 +15,18 @@ import threading
 import time
 import urllib.request
 import winreg
-from tapik_bridge.windows_network import FirewallPolicy, ProxyState, checked_ps, ps_literal, AL_PREFIX
+from behno_vpn_bridge.windows_network import FirewallPolicy, ProxyState, checked_ps, ps_literal, AL_PREFIX
 _PROXY_STATE = ProxyState(os.path.join(os.path.dirname(os.path.abspath(__file__)), "proxy_recovery.json"))
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
-from tapik_bridge.client import BridgeClient, BridgeError, apply_windows_update
-from tapik_bridge.charts import DARK, SpeedGraph, fmt_bytes, fmt_rate
-from tapik_bridge.tray import TrayIcon, asset, set_app_id, set_window_icon
-from tapik_bridge.routing import (
+from behno_vpn_bridge.client import BridgeClient, BridgeError, apply_windows_update
+from behno_vpn_bridge.charts import DARK, SpeedGraph, fmt_bytes, fmt_rate
+from behno_vpn_bridge.tray import TrayIcon, asset, set_app_id, set_window_icon
+from behno_vpn_bridge.routing import (
     DEFAULT_SERVICES, SERVICE_GROUPS, UPDATE_DOMAINS, normalize_service_entry, services_match)
-from tapik_bridge import github_update, winproc
-from tapik_bridge.windows_ui import build_shell, build_connection
-from tapik_bridge.links import LinkError, is_endpoint, link_to_outbound, parse_wireguard_conf
+from behno_vpn_bridge import github_update, winproc
+from behno_vpn_bridge.windows_ui import build_shell, build_connection
+from behno_vpn_bridge.links import LinkError, is_endpoint, link_to_outbound, parse_wireguard_conf
 
 try:
     import psutil
@@ -46,7 +46,7 @@ BRIDGE_LOCAL_PORT = 10808
 BRIDGE_KNOWN_HOSTS_FILE = "bridge_known_hosts.json"
 CLIENT_VERSION = "1.0.1"
 # Profiles whose TUN routing is built by the client (selected-services mode applies to these).
-ROUTED_PROTOCOLS = ("Tapik Bridge", "VLESS / Trojan Link", "WireGuard", "SOCKS5", "HTTP Proxy")
+ROUTED_PROTOCOLS = ("Behno-VPN Bridge", "VLESS / Trojan Link", "WireGuard", "SOCKS5", "HTTP Proxy")
 UPDATES_DIR = "updates"
 ERROR_LOG = "client_error.log"
 LOG_MAX_LINES = 4000
@@ -71,7 +71,7 @@ def _setup_crash_logging():
 
     def write(kind, exc_type, exc, tb):
         try:
-            stream.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {kind} (TapikVPN {CLIENT_VERSION}) ===\n")
+            stream.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {kind} (Behno-VPN {CLIENT_VERSION}) ===\n")
             stream.write("".join(traceback.format_exception(exc_type, exc, tb)))
         except Exception:
             pass
@@ -129,10 +129,10 @@ def resolve_host_ips(host: str):
     except Exception:
         pass
     try:
-        from tapik_bridge.dohresolve import SINKHOLE_PREFIXES, bogus
+        from behno_vpn_bridge.dohresolve import SINKHOLE_PREFIXES, bogus
         if not (v4 + v6) or any(ip.startswith(SINKHOLE_PREFIXES) for ip in v4 + v6):
             # Poisoned (filter sinkhole) or no answer from the system resolver: ask bare-IP DoH instead.
-            from tapik_bridge.wgprep import doh_resolver
+            from behno_vpn_bridge.wgprep import doh_resolver
             good = [ip for ip in doh_resolver(timeout=3.0)(clean_host) if not bogus(ip)]
             if good:
                 return [ip for ip in good if ":" not in ip] + [ip for ip in good if ":" in ip]
@@ -330,7 +330,7 @@ def der_to_pem(der):
 
 
 def vless_uuid(username, password):
-    """Same default VLESS UUID as the bridge server (tapik_bridge/inbounds.py)."""
+    """Same default VLESS UUID as the bridge server (behno_vpn_bridge/inbounds.py)."""
     import uuid
     return str(uuid.uuid5(uuid.UUID("6f0c1e4a-7d2b-4c39-9a51-2b8e3f6d9a10"), f"{username}:{password}"))
 
@@ -573,7 +573,7 @@ class LeakProtectionManager:
         """
         if self.recovery_path:
             with open(self.recovery_path, "w", encoding="utf-8") as f:
-                json.dump({"owner": "TapikVPN", "rules": "MyVPN_AL_*"}, f)
+                json.dump({"owner": "Behno-VPN", "rules": "MyVPN_AL_*"}, f)
         try:
             notes = checked_ps(run_hidden, script)
         except Exception:
@@ -604,10 +604,10 @@ class VPNClientApp(ctk.CTk):
         self._log_lock = threading.Lock()
         super().__init__()
 
-        self.title(f"TapikVPN {CLIENT_VERSION}")
+        self.title(f"Behno-VPN {CLIENT_VERSION}")
         self.geometry("1120x780")
         self.minsize(960, 720)
-        set_window_icon(self, "tapik")
+        set_window_icon(self, "behno-vpn")
 
         self._invalid_configs = set()
         self.profiles = self.load_json(PROFILES_FILE, [])
@@ -674,7 +674,7 @@ class VPNClientApp(ctk.CTk):
             self.settings["device_id"] = os.urandom(8).hex()
             self.save_json(SETTINGS_FILE, self.settings)
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
-        self.tray = TrayIcon(f"TapikVPN {CLIENT_VERSION}", asset("tapik.png"),
+        self.tray = TrayIcon(f"Behno-VPN {CLIENT_VERSION}", asset("behno-vpn.png"),
                              on_open=lambda: self.after(0, self.show_window),
                              items=[("Connect / Disconnect", lambda: self.after(0, self.toggle_connection))],
                              on_exit=lambda: self.after(0, self.quit_app))
@@ -715,7 +715,7 @@ class VPNClientApp(ctk.CTk):
         self._queue_log(f"[INTERNAL ERROR] {exc_type.__name__}: {exc} (details in {ERROR_LOG})")
 
     def load_json(self, path, default):
-        from tapik_bridge.config_store import load_config
+        from behno_vpn_bridge.config_store import load_config
         self._invalid_configs = getattr(self, "_invalid_configs", set())
         return load_config(path, default, self.log, lambda: self._invalid_configs.add(path))
 
@@ -742,7 +742,7 @@ class VPNClientApp(ctk.CTk):
         self.save_json(SETTINGS_FILE, self.settings)
         if mode == "services":
             self.log("[Services] Mode: only the services chosen in the Services tab go through the VPN "
-                     "(Tapik Bridge, VLESS/Trojan link, SOCKS5/HTTP in TUN mode).")
+                     "(Behno-VPN Bridge, VLESS/Trojan link, SOCKS5/HTTP in TUN mode).")
         else:
             self.log("[Services] Mode: everything goes through the VPN.")
         if self.is_connected or self.is_connecting:
@@ -771,7 +771,7 @@ class VPNClientApp(ctk.CTk):
         ctk.CTkButton(frame, text="Save", width=100, command=self.save_services_settings).pack(anchor="w", padx=10, pady=8)
         ctk.CTkLabel(
             frame, justify="left", anchor="w", text_color="gray",
-            text="Works with Tapik Bridge, VLESS/Trojan links and SOCKS5/HTTP profiles in TUN mode.\n"
+            text="Works with Behno-VPN Bridge, VLESS/Trojan links and SOCKS5/HTTP profiles in TUN mode.\n"
                  "Kill Switch and Anti-Leak are not used in this mode.",
         ).pack(fill="x", padx=10, pady=(4, 10))
 
@@ -845,7 +845,7 @@ class VPNClientApp(ctk.CTk):
         self.quic_var = ctk.BooleanVar(value=self.settings.get("block_quic", True))
         ctk.CTkSwitch(
             frame,
-            text="Save traffic: block QUIC / HTTP3 through Tapik Bridge (recommended)",
+            text="Save traffic: block QUIC / HTTP3 through Behno-VPN Bridge (recommended)",
             variable=self.quic_var,
             font=ctk.CTkFont(size=13, weight="bold"),
             command=self.save_security_settings
@@ -1208,10 +1208,10 @@ class VPNClientApp(ctk.CTk):
         elif proto in ("SOCKS5", "HTTP Proxy"):
             mode = "TUN" if prof.get("use_tun", True) else "System Proxy"
             detail = f"{prof.get('server', '')}:{prof.get('port', '')} ({mode})"
-        elif proto == "Tapik Bridge":
+        elif proto == "Behno-VPN Bridge":
             mode = "TUN" if prof.get("use_tun", True) else "System Proxy"
             tls = "TLS" if prof.get("bridge_tls", True) else "no TLS"
-            transport = {"vless": "VLESS", "trojan": "Trojan", "wireguard": "WireGuard"}.get(prof.get("bridge_transport"), "Tapik")
+            transport = {"vless": "VLESS", "trojan": "Trojan", "wireguard": "WireGuard"}.get(prof.get("bridge_transport"), "Behno-VPN")
             detail = f"{prof.get('username', '')}@{prof.get('server', '')}:{prof.get('port', '')} ({transport}, {tls}, {mode})"
         else:
             detail = prof.get("server", "")
@@ -1257,7 +1257,7 @@ class VPNClientApp(ctk.CTk):
 
         ctk.CTkLabel(win, text="Protocol:").pack(anchor="w", padx=20, pady=(10, 2))
         proto_var = ctk.StringVar(value=existing.get("protocol", "SSTP"))
-        protocols = ["Tapik Bridge", "Tor Network", "VLESS / Trojan Link", "WireGuard", "SSTP", "L2TP", "PPTP", "OpenVPN", "SOCKS5", "HTTP Proxy", "Sing-box JSON"]
+        protocols = ["Behno-VPN Bridge", "Tor Network", "VLESS / Trojan Link", "WireGuard", "SSTP", "L2TP", "PPTP", "OpenVPN", "SOCKS5", "HTTP Proxy", "Sing-box JSON"]
         ctk.CTkOptionMenu(win, values=protocols, variable=proto_var).pack(fill="x", padx=20)
 
         fields_frame = ctk.CTkFrame(win, fg_color="transparent")
@@ -1272,9 +1272,9 @@ class VPNClientApp(ctk.CTk):
         ent_bridge_domain = ctk.CTkEntry(fields_frame, placeholder_text="Domain (optional: CDN or real certificate)")
         ent_bridge_sni = ctk.CTkEntry(fields_frame, placeholder_text="SNI (optional, self-signed server: name shown to the network, e.g. a site that is not filtered)")
         ent_bridge_path = ctk.CTkEntry(fields_frame, placeholder_text="Path (optional, e.g. /ws)")
-        transport_names = {"tapik": "Tapik (recommended)", "vless": "VLESS (sing-box)", "trojan": "Trojan (sing-box)",
+        transport_names = {"behno-vpn": "Behno-VPN (recommended)", "vless": "VLESS (sing-box)", "trojan": "Trojan (sing-box)",
                            "wireguard": "WireGuard (UDP, sing-box)"}
-        bridge_transport_var = ctk.StringVar(value=transport_names.get(existing.get("bridge_transport", "tapik"), transport_names["tapik"]))
+        bridge_transport_var = ctk.StringVar(value=transport_names.get(existing.get("bridge_transport", "behno-vpn"), transport_names["behno-vpn"]))
         row_transport = ctk.CTkFrame(fields_frame, fg_color="transparent")
         ctk.CTkLabel(row_transport, text="Transport:").pack(side="left", padx=(0, 8))
         ctk.CTkOptionMenu(row_transport, values=list(transport_names.values()), variable=bridge_transport_var).pack(side="left", fill="x", expand=True)
@@ -1282,7 +1282,7 @@ class VPNClientApp(ctk.CTk):
                           "split_midsni": "split_midsni", "rec_split_2": "rec_split_2", "rec_split_5": "rec_split_5"}
         bridge_fragment_var = ctk.StringVar(value=fragment_names.get(existing.get("bridge_fragment", ""), fragment_names[""]))
         row_fragment = ctk.CTkFrame(fields_frame, fg_color="transparent")
-        ctk.CTkLabel(row_fragment, text="Split ClientHello (experimental, Tapik transport):").pack(side="left", padx=(0, 8))
+        ctk.CTkLabel(row_fragment, text="Split ClientHello (experimental, Behno-VPN transport):").pack(side="left", padx=(0, 8))
         ctk.CTkOptionMenu(row_fragment, values=list(fragment_names.values()), variable=bridge_fragment_var).pack(side="left")
         bridge_tls_var = ctk.BooleanVar(value=existing.get("bridge_tls", True))
         chk_bridge_tls = ctk.CTkCheckBox(fields_frame, text="TLS (turn off only if the bridge server has tls: false)", variable=bridge_tls_var)
@@ -1397,7 +1397,7 @@ class VPNClientApp(ctk.CTk):
                 ent_user.pack(fill="x", pady=5)
                 ent_pass.pack(fill="x", pady=5)
                 chk_tun.pack(anchor="w", pady=8)
-            elif p == "Tapik Bridge":
+            elif p == "Behno-VPN Bridge":
                 ent_server.pack(fill="x", pady=5)
                 ent_port.pack(fill="x", pady=5)
                 ent_user.pack(fill="x", pady=5)
@@ -1469,7 +1469,7 @@ class VPNClientApp(ctk.CTk):
                 "bridge_domain": ent_bridge_domain.get().strip(), "bridge_path": ent_bridge_path.get().strip(),
                 "bridge_sni": ent_bridge_sni.get().strip(),
                 "bridge_tls": bridge_tls_var.get(),
-                "bridge_transport": next((k for k, v in transport_names.items() if v == bridge_transport_var.get()), "tapik"),
+                "bridge_transport": next((k for k, v in transport_names.items() if v == bridge_transport_var.get()), "behno-vpn"),
                 "bridge_fragment": next((k for k, v in fragment_names.items() if v == bridge_fragment_var.get()), ""),
             }
             if proto in ("L2TP", "PPTP", "SSTP") and not prof["server"]:
@@ -1478,7 +1478,7 @@ class VPNClientApp(ctk.CTk):
             if proto in ("SOCKS5", "HTTP Proxy") and (not prof["server"] or not prof["port"].isdigit()):
                 messagebox.showerror("Error", "Valid Server and numeric Port are required.")
                 return
-            if proto == "Tapik Bridge" and (
+            if proto == "Behno-VPN Bridge" and (
                 not prof["server"] or not prof["port"].isdigit() or not prof["username"] or not prof["password"]
             ):
                 messagebox.showerror("Error", "Server, numeric Port, Username and Password are required.")
@@ -1764,7 +1764,7 @@ class VPNClientApp(ctk.CTk):
                     self.stat_labels["ping"].configure(text=pt, text_color=pc)
                     self.speed_graph.add(up, down)
                     if self.has_tray:
-                        self.tray.set_title(f"TapikVPN - connected  ↓ {values['down']}  ↑ {values['up']}")
+                        self.tray.set_title(f"Behno-VPN - connected  ↓ {values['down']}  ↑ {values['up']}")
                 self.after(0, _update)
 
         threading.Thread(target=_monitor, daemon=True).start()
@@ -1790,8 +1790,8 @@ class VPNClientApp(ctk.CTk):
         self.after(0, _update)
 
     def _scan_leftovers(self):
-        """Stale VPN routes, Tapik firewall rules without a session, and filtered answers in the DNS cache."""
-        from tapik_bridge import netclean
+        """Stale VPN routes, Behno-VPN firewall rules without a session, and filtered answers in the DNS cache."""
+        from behno_vpn_bridge import netclean
         policy = getattr(self.ks_manager, "policy", None)
         ks_busy = bool(self.ks_manager.active or getattr(policy, "saved", None) is not None
                        or os.path.exists(getattr(policy, "path", "") or "network_recovery.json"))
@@ -1804,7 +1804,7 @@ class VPNClientApp(ctk.CTk):
         return found
 
     def _clean_leftovers(self, include_foreign=False, quiet=False):
-        from tapik_bridge import netclean
+        from behno_vpn_bridge import netclean
         found = self._scan_leftovers()
         done, _ = netclean.apply(found, run_hidden, include_foreign, False,
                                  os.path.join(APP_DIR, "clean_backup.json"), self.log)
@@ -1841,7 +1841,7 @@ class VPNClientApp(ctk.CTk):
         threading.Thread(target=work, daemon=True).start()
 
     def undo_clean_network(self):
-        from tapik_bridge import netclean
+        from behno_vpn_bridge import netclean
 
         def work():
             n = netclean.undo_last(run_hidden, os.path.join(APP_DIR, "clean_backup.json"), self.log)
@@ -1849,33 +1849,33 @@ class VPNClientApp(ctk.CTk):
         threading.Thread(target=work, daemon=True).start()
 
     def run_doctor(self):
-        """Network diagnostics (tapik_bridge.diagnose) in the background; the report goes to the log."""
+        """Network diagnostics (behno_vpn_bridge.diagnose) in the background; the report goes to the log."""
         if getattr(self, "doctor_running", False):
             return
         bridge = None
         if self.profiles and self.selected_profile_idx is not None:
             prof = self.profiles[self.selected_profile_idx]
             port = str(prof.get("port") or "")
-            if prof.get("protocol") == "Tapik Bridge" and prof.get("server") and port.isdigit():
+            if prof.get("protocol") == "Behno-VPN Bridge" and prof.get("server") and port.isdigit():
                 bridge = (prof["server"], int(port), prof.get("bridge_domain") or None)
         proxy = None
         client = self.bridge_client
         if self.is_connected and client is not None and getattr(client, "listen_port", 0):
-            from tapik_bridge.diagnose.speedtest import Socks5
+            from behno_vpn_bridge.diagnose.speedtest import Socks5
             proxy = Socks5("127.0.0.1", client.listen_port)    # speed through the Bridge, next to the raw path
         self.doctor_running = True
         self.log("[Doctor] Running network diagnostics (about 1 minute)..."
                  + (" Connected: results describe the VPN path." if self.is_connected else ""))
 
         def work():
-            from tapik_bridge.diagnose import run
-            from tapik_bridge.diagnose.text import format_report, format_verdict
-            from tapik_bridge.gui_doctor import save_report
+            from behno_vpn_bridge.diagnose import run
+            from behno_vpn_bridge.diagnose.text import format_report, format_verdict
+            from behno_vpn_bridge.gui_doctor import save_report
             try:
                 report = run(bridge=bridge, proxy=proxy)
                 for line in (format_report(report, "fa") + "\n" + format_verdict(report, "fa")).splitlines():
                     self.log("[Doctor] " + line)
-                html_path = os.path.join(tempfile.gettempdir(), "tapik-doctor.html")
+                html_path = os.path.join(tempfile.gettempdir(), "behno-vpn-doctor.html")
                 try:
                     save_report(html_path, report, redact=True)
                     self.log(f"[Doctor] HTML report (addresses hidden): {html_path}")
@@ -1908,15 +1908,15 @@ class VPNClientApp(ctk.CTk):
         bridge = None
         for prof in self.profiles:
             port = str(prof.get("port") or "")
-            if prof.get("protocol") == "Tapik Bridge" and prof.get("server") and port.isdigit():
+            if prof.get("protocol") == "Behno-VPN Bridge" and prof.get("server") and port.isdigit():
                 bridge = (prof["server"], int(port), prof.get("bridge_domain") or None)
                 break
         self.doctor_running = True
         self.log("[Auto] Testing this network to choose a profile (about 20 s)...")
 
         def work():
-            from tapik_bridge.autoprotocol import explain, rank
-            from tapik_bridge.diagnose import run
+            from behno_vpn_bridge.autoprotocol import explain, rank
+            from behno_vpn_bridge.diagnose import run
             try:
                 report = run(bridge=bridge, quick=True)
                 order = rank(self.profiles, report["verdict"])
@@ -1959,14 +1959,14 @@ class VPNClientApp(ctk.CTk):
         if self.profiles and self.selected_profile_idx is not None:
             prof = self.profiles[self.selected_profile_idx]
             port = str(prof.get("port") or "")
-            if prof.get("protocol") == "Tapik Bridge" and prof.get("server") and port.isdigit():
+            if prof.get("protocol") == "Behno-VPN Bridge" and prof.get("server") and port.isdigit():
                 bridge = (prof["server"], int(port), prof.get("bridge_domain") or None)
         self.doctor_running = True
         self.log("[Doctor] Checking why the connection failed (quick diagnosis)...")
 
         def work():
-            from tapik_bridge.diagnose import run
-            from tapik_bridge.diagnose.text import format_verdict
+            from behno_vpn_bridge.diagnose import run
+            from behno_vpn_bridge.diagnose.text import format_verdict
             try:
                 report = run(bridge=bridge, quick=True)
                 for c in report["checks"]:
@@ -1995,7 +1995,7 @@ class VPNClientApp(ctk.CTk):
             for label in self.stat_labels.values():
                 label.configure(text="-", text_color=("gray10", "gray90"))
             if self.has_tray:
-                self.tray.set_title(f"TapikVPN - {status_text.lower()}")
+                self.tray.set_title(f"Behno-VPN - {status_text.lower()}")
             self.after(1000, self.update_public_ip)
         self.after(0, _update)
 
@@ -2031,11 +2031,11 @@ class VPNClientApp(ctk.CTk):
             self.leak_manager.disable_protection()
         if self.active_process is not None and not self._stop_active_process(force=True):
             self.fail_connect("The previous connection process is still running and could not be stopped. "
-                              "Run TapikVPN as Administrator or restart Windows.")
+                              "Run Behno-VPN as Administrator or restart Windows.")
             return
         self._stop_orphans()
         try:
-            self._clean_leftovers(quiet=True)     # Tapik's own leftovers only; others are just reported
+            self._clean_leftovers(quiet=True)     # Behno-VPN's own leftovers only; others are just reported
         except Exception as error:
             self.log(f"[Clean] skipped: {error}")
 
@@ -2066,7 +2066,7 @@ class VPNClientApp(ctk.CTk):
             self._connect_proxy_link(prof)
         elif proto == "Sing-box JSON":
             self._connect_singbox_json(prof["singbox_path"])
-        elif proto == "Tapik Bridge":
+        elif proto == "Behno-VPN Bridge":
             self._connect_bridge(prof)
 
     def _connect_ras(self, prof):
@@ -2368,7 +2368,7 @@ class VPNClientApp(ctk.CTk):
 
     def _domestic_list(self):
         """The opt-in Iran-direct list (downloaded, cached 24 h; bundled domains-only list as fallback)."""
-        from tapik_bridge import regions
+        from behno_vpn_bridge import regions
         data = regions.load(os.path.join(APP_DIR, "regions"), log=self.log)
         self.log(f"[Iran direct] On: domestic sites go direct, everything else through the VPN "
                  f"({regions.summary(data)}). Your ISP sees the domestic traffic.")
@@ -2376,7 +2376,7 @@ class VPNClientApp(ctk.CTk):
 
     def _region_status(self):
         try:
-            from tapik_bridge import regions
+            from behno_vpn_bridge import regions
             path = os.path.join(APP_DIR, "regions", regions.NAME)
             data = regions.load_file(path) if os.path.exists(path) else regions.load_file(regions.SEED)
             return "List: " + regions.summary(data) + ("" if os.path.exists(path) else " (bundled; updated on connect)")
@@ -2384,7 +2384,7 @@ class VPNClientApp(ctk.CTk):
             return f"List: unavailable ({error})"
 
     def _apply_route_policy(self, config, bypass_ips=(), ipv6_ok=True, proxy_tag="proxy"):
-        """Common sing-box routing for Tapik Bridge, links and proxies in TUN mode:
+        """Common sing-box routing for Behno-VPN Bridge, links and proxies in TUN mode:
         sniff + DNS hijack, VPN server bypass (no loop), QUIC, IPv6, update bypass and
         the "selected services only" mode."""
         route = config.setdefault("route", {})
@@ -2452,7 +2452,7 @@ class VPNClientApp(ctk.CTk):
             self.log(f"[Services] Only these go through the VPN: {names or '-'}"
                      + (f" + {len(custom)} custom" if custom else "") + "; everything else is direct.")
         else:
-            native_bridge = (getattr(self, "active_protocol", None) == "Tapik Bridge"
+            native_bridge = (getattr(self, "active_protocol", None) == "Behno-VPN Bridge"
                              and any(o.get("type") == "socks" and o.get("server") == "127.0.0.1"
                                      for o in outbounds))
             if native_bridge:
@@ -2554,7 +2554,7 @@ class VPNClientApp(ctk.CTk):
     def _connect_proxy_link(self, prof):
         try:
             if prof["protocol"] == "WireGuard":
-                from tapik_bridge.wgprep import doh_resolver, prepare
+                from behno_vpn_bridge.wgprep import doh_resolver, prepare
                 # Safe MTU/keepalive and a DoH-resolved Endpoint for this connection; the saved profile is unchanged.
                 conf, notes = prepare(prof.get("wg_conf", ""), resolve=doh_resolver())
                 for note in notes:
@@ -2588,7 +2588,7 @@ class VPNClientApp(ctk.CTk):
             self.set_disconnected_ui()
 
     def _connect_bridge(self, prof):
-        """Tapik Bridge: local SOCKS5 (in this process) -> WebSocket/TLS -> remote bridge server."""
+        """Behno-VPN Bridge: local SOCKS5 (in this process) -> WebSocket/TLS -> remote bridge server."""
         server, port = prof["server"], int(prof["port"])
         ips = self.current_server_ips
         if not ips:
@@ -2620,10 +2620,10 @@ class VPNClientApp(ctk.CTk):
             if self.cancel_requested:
                 return
             self.bridge_meta = (ips[0], client.server_has_ipv6)
-            transport = prof.get("bridge_transport", "tapik")
+            transport = prof.get("bridge_transport", "behno-vpn")
             if transport in ("vless", "trojan", "wireguard"):
                 if not prof.get("use_tun", True):
-                    self.log(f"[Bridge] {transport.upper()} transport needs TUN mode; using the Tapik protocol for System Proxy.")
+                    self.log(f"[Bridge] {transport.upper()} transport needs TUN mode; using the Behno-VPN protocol for System Proxy.")
                 elif transport == "wireguard" and self._connect_bridge_wireguard(prof, client, ips):
                     return
                 elif transport != "wireguard" and self._connect_bridge_standard(prof, client, ips, transport):
@@ -2687,10 +2687,10 @@ class VPNClientApp(ctk.CTk):
             self.set_disconnected_ui()
 
     def _connect_bridge_wireguard(self, prof, client, ips):
-        """Tapik Bridge through its WireGuard server (UDP). Keys come with the login. False = use Tapik."""
+        """Behno-VPN Bridge through its WireGuard server (UDP). Keys come with the login. False = use Behno-VPN."""
         info = (client.account_info.get("transports") or {}).get("wireguard")
         if not info:
-            self.log("[Bridge] WireGuard is off on this bridge (or the server is older); using the Tapik protocol.")
+            self.log("[Bridge] WireGuard is off on this bridge (or the server is older); using the Behno-VPN protocol.")
             return False
         endpoint = {
             "type": "wireguard", "tag": "proxy", "system": False, "mtu": int(info.get("mtu") or 1408),
@@ -2710,7 +2710,7 @@ class VPNClientApp(ctk.CTk):
             self.temp_files.append(cfg_path)
             self.active_proxy_mode = "tun"
             self.log(f"[Bridge] Transport: WireGuard (UDP port {info['port']}, address {info['address']}). "
-                     "If it does not connect, the UDP port may be blocked: use Tapik, VLESS or Trojan.")
+                     "If it does not connect, the UDP port may be blocked: use Behno-VPN, VLESS or Trojan.")
             self._run_singbox(cfg_path)
         except Exception as error:
             self.log(f"[ERROR] Bridge WireGuard setup failed: {error}")
@@ -2719,14 +2719,14 @@ class VPNClientApp(ctk.CTk):
         return True
 
     def _connect_bridge_standard(self, prof, client, ips, transport):
-        """Tapik Bridge through sing-box's own VLESS or Trojan (WebSocket + TLS + smux) outbound.
-        The Tapik login above already checked the account. Returns False to fall back to Tapik."""
+        """Behno-VPN Bridge through sing-box's own VLESS or Trojan (WebSocket + TLS + smux) outbound.
+        The Behno-VPN login above already checked the account. Returns False to fall back to Behno-VPN."""
         info = client.account_info.get("transports") or {}
         if not info:
-            self.log("[Bridge] This bridge server is older and has no VLESS/Trojan; using the Tapik protocol.")
+            self.log("[Bridge] This bridge server is older and has no VLESS/Trojan; using the Behno-VPN protocol.")
             return False
         if not info.get(transport):
-            self.log(f"[Bridge] {transport.upper()} is turned off on this bridge; using the Tapik protocol.")
+            self.log(f"[Bridge] {transport.upper()} is turned off on this bridge; using the Behno-VPN protocol.")
             return False
         port = int(prof["port"])
         outbound = {"type": transport, "tag": "proxy", "server": ips[0], "server_port": port}
@@ -2744,7 +2744,7 @@ class VPNClientApp(ctk.CTk):
                 der = client.peer_cert_der
                 sni = prof.get("bridge_sni", "")
                 if der and info.get("cert_name") and not sni and b"\x06\x03\x55\x1d\x11" in der:
-                    # Pin the exact certificate the Tapik login just verified (known_hosts fingerprint).
+                    # Pin the exact certificate the Behno-VPN login just verified (known_hosts fingerprint).
                     fd, pem_path = tempfile.mkstemp(suffix=".pem", text=True)
                     with os.fdopen(fd, "w", encoding="ascii") as f:
                         f.write(der_to_pem(der))
@@ -2758,7 +2758,7 @@ class VPNClientApp(ctk.CTk):
                              + (" with a custom SNI" if sni else " (old certificate: regenerate it in the bridge panel)")
                              + "; TLS is encrypted but not verified for this transport.")
             outbound["tls"] = tls
-        outbound["transport"] = {"type": "ws", "path": info.get("ws_path") or "/tapik", "headers": {"Host": host}}
+        outbound["transport"] = {"type": "ws", "path": info.get("ws_path") or "/behno-vpn", "headers": {"Host": host}}
         outbound["multiplex"] = {"enabled": True, "protocol": "smux", "max_streams": 32}
         try:
             config = build_singbox_config_from_outbound(outbound)
@@ -2991,7 +2991,7 @@ class VPNClientApp(ctk.CTk):
         if not exe_path:
             problem = "sing-box.exe not found. Run run.bat again, or put sing-box.exe inside the bin folder."
         elif self.active_proxy_mode == "tun" and not is_admin():
-            problem = "Whole system / TUN mode needs Administrator rights. Close TapikVPN and start it with run.bat."
+            problem = "Whole system / TUN mode needs Administrator rights. Close Behno-VPN and start it with run.bat."
         if problem:
             self._end_singbox_session()
             self.fail_connect(problem)
@@ -3097,7 +3097,7 @@ class VPNClientApp(ctk.CTk):
             self.log(f"[Recovery] Stopped sing-box left by an earlier session (PID {', '.join(map(str, stopped))}).")
         if alive:
             self.log(f"[Recovery ERROR] sing-box is still running (PID {', '.join(map(str, alive))}); "
-                     "run TapikVPN as Administrator.")
+                     "run Behno-VPN as Administrator.")
 
     def _cleanup_temp_files(self):
         import shutil
@@ -3176,7 +3176,7 @@ class VPNClientApp(ctk.CTk):
             self.withdraw()
             if not getattr(self, "_tray_told", False):
                 self._tray_told = True
-                self.tray.notify("TapikVPN is still running here (notification area). "
+                self.tray.notify("Behno-VPN is still running here (notification area). "
                                  "Right-click the icon to open or exit.")
             return
         self.quit_app()
@@ -3234,15 +3234,15 @@ if __name__ == "__main__":
     from ctypes import wintypes
     kernel = ctypes.windll.kernel32
     kernel.CreateMutexW.restype = wintypes.HANDLE
-    mutex = kernel.CreateMutexW(None, False, "Local\\TapikVPN.Client")
+    mutex = kernel.CreateMutexW(None, False, "Local\\Behno-VPN.Client")
     if not mutex:
-        raise OSError("Cannot create the TapikVPN session lock")
+        raise OSError("Cannot create the Behno-VPN session lock")
     if kernel.GetLastError() == 183:
         kernel.CloseHandle(wintypes.HANDLE(mutex))
-        messagebox.showinfo("TapikVPN", "TapikVPN is already running. Open it from the notification area.")
+        messagebox.showinfo("Behno-VPN", "Behno-VPN is already running. Open it from the notification area.")
         raise SystemExit(0)
     atexit.register(lambda: kernel.CloseHandle(wintypes.HANDLE(mutex)))
-    set_app_id("Tapik.VPN.Client")
+    set_app_id("Behno-VPN.VPN.Client")
     try:
         app = VPNClientApp()
         app.mainloop()
@@ -3252,7 +3252,7 @@ if __name__ == "__main__":
         try:
             with open(os.path.join(APP_DIR, ERROR_LOG), "a", encoding="utf-8") as f:
                 f.write(error_text)
-            messagebox.showerror("TapikVPN", error_text[-1500:])
+            messagebox.showerror("Behno-VPN", error_text[-1500:])
         except Exception:
             pass
         raise

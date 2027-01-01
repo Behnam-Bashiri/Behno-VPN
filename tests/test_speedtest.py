@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from tapik_bridge.diagnose import run, speedtest, verdict  # noqa: E402
+from behno_vpn_bridge.diagnose import run, speedtest, verdict  # noqa: E402
 
 
 class ShapedHTTP:
@@ -233,7 +233,7 @@ class SpeedTest(unittest.TestCase):
         self.assertTrue(ids["speed_foreign"]["data"]["throttled"])
         self.assertEqual(ids["speed_foreign"]["status"], "warn")
         self.assertIn("upload", ids["speed_foreign"]["summary"])
-        self.assertIn("via Tapik", ids["speed_bridge"]["summary"])
+        self.assertIn("via Behno-VPN", ids["speed_bridge"]["summary"])
         self.assertTrue(report["verdict"]["advice"]["parallel_connections"])
         self.assertTrue(report["verdict"]["speed"]["per_flow_throttled"])
 

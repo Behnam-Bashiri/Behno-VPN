@@ -16,8 +16,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 import ipaddress
 
-from tapik_bridge import auto_cert as ac
-from tapik_bridge.server import BridgeServer
+from behno_vpn_bridge import auto_cert as ac
+from behno_vpn_bridge.server import BridgeServer
 
 IP = '8.8.8.8'
 
@@ -75,7 +75,7 @@ class CertificateValidation(unittest.TestCase):
             self.assertIn("-User 'SYSTEM'", script)
             self.assertIn('AddMinutes(15)', script)
             self.assertIn('-Program', script)
-            self.assertIn("-Name 'TapikCert-abc123-80'", script)
+            self.assertIn("-Name 'BehnoCert-abc123-80'", script)
             self.assertNotIn('Set-NetFirewallProfile', script)
             self.assertNotIn('Stop-Service', script)
             self.assertNotIn('-Name *', script)

@@ -1,0 +1,9 @@
+"""Behno-VPN Bridge: a small authenticated TCP relay (client <-> remote server).
+
+The remote side (``python -m behno_vpn_bridge.server``) runs on Linux or Windows.
+The local side (``BridgeClient`` / ``python -m behno_vpn_bridge.client``) exposes a
+local SOCKS5 port and forwards every TCP connection to the remote server over
+TLS, authenticated with a username and password.
+"""
+
+__version__ = "1.0.1"

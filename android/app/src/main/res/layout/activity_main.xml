@@ -94,7 +94,7 @@
 
             <!-- Live numbers -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -108,9 +108,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView style="@style/Tapik.StatTitle" android:layout_width="match_parent"
+                        <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_down" />
-                        <TextView android:id="@+id/stat_down" style="@style/Tapik.StatValue"
+                        <TextView android:id="@+id/stat_down" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:textColor="@color/chart_down" android:text="-" />
                     </LinearLayout>
@@ -120,9 +120,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView style="@style/Tapik.StatTitle" android:layout_width="match_parent"
+                        <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_up" />
-                        <TextView android:id="@+id/stat_up" style="@style/Tapik.StatValue"
+                        <TextView android:id="@+id/stat_up" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:textColor="@color/chart_up" android:text="-" />
                     </LinearLayout>
@@ -132,9 +132,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView style="@style/Tapik.StatTitle" android:layout_width="match_parent"
+                        <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_used" />
-                        <TextView android:id="@+id/stat_total" style="@style/Tapik.StatValue"
+                        <TextView android:id="@+id/stat_total" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="-" />
                     </LinearLayout>
 
@@ -143,9 +143,9 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView style="@style/Tapik.StatTitle" android:layout_width="match_parent"
+                        <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_ping" />
-                        <TextView android:id="@+id/stat_ping" style="@style/Tapik.StatValue"
+                        <TextView android:id="@+id/stat_ping" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content" android:text="-" />
                     </LinearLayout>
                 </LinearLayout>
@@ -153,7 +153,7 @@
 
             <!-- Speed graph -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -163,12 +163,12 @@
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/Tapik.SectionTitle"
+                        style="@style/BehnoVPN.SectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/speed_title" />
 
-                    <com.tapik.vpn.SpeedChart
+                    <com.behno.vpn.SpeedChart
                         android:id="@+id/chart"
                         android:layout_width="match_parent"
                         android:layout_height="160dp"
@@ -186,7 +186,7 @@
 
             <!-- Bridges -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -202,7 +202,7 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            style="@style/Tapik.SectionTitle"
+                            style="@style/BehnoVPN.SectionTitle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -234,7 +234,7 @@
 
             <!-- Route: everything or selected services -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -244,7 +244,7 @@
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/Tapik.SectionTitle"
+                        style="@style/BehnoVPN.SectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/route_title" />
@@ -291,7 +291,7 @@
 
             <!-- Hotspot sharing -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -326,7 +326,7 @@
 
             <!-- Apps -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Tapik.Card"
+                style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -336,7 +336,7 @@
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/Tapik.SectionTitle"
+                        style="@style/BehnoVPN.SectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/apps_title" />

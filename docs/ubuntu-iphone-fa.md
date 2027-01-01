@@ -1,4 +1,4 @@
-# راه‌اندازی Tapik روی Ubuntu 24.04 و آیفون
+# راه‌اندازی Behno-VPN روی Ubuntu 24.04 و آیفون
 
 ## سرور
 
@@ -6,12 +6,12 @@
 
 ```sh
 sudo sh deploy/install-ubuntu.sh server
-sudo tapik-admin add laptop
-sudo tapik-admin add iphone
-sudo tapik-admin wireguard on --port 51820 --endpoint YOUR_PUBLIC_IPV4
-sudo systemctl restart tapik-server
-sudo systemctl status tapik-server --no-pager
-sudo journalctl -u tapik-server -n 40 --no-pager
+sudo behno-vpn-admin add laptop
+sudo behno-vpn-admin add iphone
+sudo behno-vpn-admin wireguard on --port 51820 --endpoint YOUR_PUBLIC_IPV4
+sudo systemctl restart behno-vpn-server
+sudo systemctl status behno-vpn-server --no-pager
+sudo journalctl -u behno-vpn-server -n 40 --no-pager
 sudo ss -lntup | grep -E ':(443|51820) '
 ```
 
@@ -26,10 +26,10 @@ sudo ufw allow 51820/udp
 
 ```sh
 umask 077
-sudo tapik-admin wg-conf iphone > iphone.conf
+sudo behno-vpn-admin wg-conf iphone > iphone.conf
 ```
 
-فایل حاوی کلید خصوصی است. آن را در مخزن یا پیام عمومی قرار ندهید. اگر پروفایل خالی بود لاگ و وضعیت WireGuard را بررسی کنید. از مسیر /var/lib/tapik-bridge شامل تنظیمات، گواهی و کلیدها به صورت خصوصی پشتیبان بگیرید. به‌روزرسانی خودکار در نصب جدید خاموش است. برای ارتقا از نسخهٔ بازبینی‌شدهٔ جدید، پس از پشتیبان‌گیری نصب‌کننده را مجدد اجرا کنید. نصب قدیمی به انتقال دستی تنظیمات و bridge_data نیاز دارد. این سرویس برای Tapik و WireGuard تنظیم شده و قابلیت GRE ندارد.
+فایل حاوی کلید خصوصی است. آن را در مخزن یا پیام عمومی قرار ندهید. اگر پروفایل خالی بود لاگ و وضعیت WireGuard را بررسی کنید. از مسیر /var/lib/behno-vpn-bridge شامل تنظیمات، گواهی و کلیدها به صورت خصوصی پشتیبان بگیرید. به‌روزرسانی خودکار در نصب جدید خاموش است. برای ارتقا از نسخهٔ بازبینی‌شدهٔ جدید، پس از پشتیبان‌گیری نصب‌کننده را مجدد اجرا کنید. نصب قدیمی به انتقال دستی تنظیمات و bridge_data نیاز دارد. این سرویس برای Behno-VPN و WireGuard تنظیم شده و قابلیت GRE ندارد.
 
 ## کلاینت Ubuntu
 
@@ -37,31 +37,31 @@ sudo tapik-admin wg-conf iphone > iphone.conf
 
 ```sh
 sudo sh deploy/install-ubuntu.sh client
-sudoedit /etc/tapikvpn/profile.json
-sudo tapik-linux dry-run
-sudo systemctl start tapik-linux
-sudo tapik-linux status
-sudo tapik-linux leaktest
+sudoedit /etc/behno-vpn/profile.json
+sudo behno-vpn-linux dry-run
+sudo systemctl start behno-vpn-linux
+sudo behno-vpn-linux status
+sudo behno-vpn-linux leaktest
 ```
 
 مقادیر server و username و password را از حساب laptop وارد کنید. پورت 443 و tls روشن باشد. برای تمام ترافیک mode را full بگذارید. پیش‌فرض services فقط سرویس‌های انتخابی را تونل می‌کند. در اولین اتصال اثر انگشت گواهی را با لاگ سرور تطبیق دهید. در صورت شکست اتصال ممکن است قفل شبکه فعال بماند. برای توقف و بازیابی DNS و شبکه از کنسول محلی اجرا کنید.
 
 ```sh
-sudo systemctl stop tapik-linux
-sudo tapik-linux disconnect
+sudo systemctl stop behno-vpn-linux
+sudo behno-vpn-linux disconnect
 ```
 
 ## آیفون
 
-فایل iphone.conf با برنامهٔ رسمی WireGuard نیز قابل وارد کردن است. نسخهٔ اختصاصی Tapik در پوشهٔ ios از WireGuardKit استفاده می‌کند. فقط پروفایل تک‌کاربرهٔ خروجی wg-conf با یک DNS و MTU حداقل ۱۲۸۰ پشتیبانی می‌شود. در صورت بسته بودن UDP این نسخه به TCP تغییر مسیر نمی‌دهد.
+فایل iphone.conf با برنامهٔ رسمی WireGuard نیز قابل وارد کردن است. نسخهٔ اختصاصی Behno-VPN در پوشهٔ ios از WireGuardKit استفاده می‌کند. فقط پروفایل تک‌کاربرهٔ خروجی wg-conf با یک DNS و MTU حداقل ۱۲۸۰ پشتیبانی می‌شود. در صورت بسته بودن UDP این نسخه به TCP تغییر مسیر نمی‌دهد.
 
 برای ساخت روی مک با Xcode، Go و XcodeGen، مقدار TAP_SERVICE در ios/project.yml را با شناسهٔ یکتای خود جایگزین کنید.
 
 ```sh
 sh ios/prepare.sh
-open ios/Tapik.xcodeproj
+open ios/BehnoVPN.xcodeproj
 ```
 
 برای هر دو تارگت در Signing & Capabilities تیم توسعهٔ اپل و مجوز Network Extensions با Packet Tunnel را تنظیم کنید. روی آیفون واقعی با iOS 16 یا بالاتر اجرا کنید. فایل را با Import انتخاب کنید، Connect را بزنید و اجازهٔ افزودن VPN را بدهید. پروفایل فقط در حافظهٔ برنامه می‌ماند. پس از بسته شدن کامل برنامه برای اتصال مجدد آن را دوباره وارد کنید. وضعیت فعال بودن تونل به تنهایی عبور ترافیک را تأیید نمی‌کند. IP خروجی و DNS را روی وای‌فای و اینترنت موبایل، سپس قطع و اتصال مجدد را آزمایش کنید.
 
-گردش‌کار Tapik platform checks برای تست نصب روی Ubuntu و بیلد بدون امضای iOS در GitHub Actions اضافه شده است. این گردش‌کار IPA امضاشده تولید نمی‌کند.
+گردش‌کار Behno-VPN platform checks برای تست نصب روی Ubuntu و بیلد بدون امضای iOS در GitHub Actions اضافه شده است. این گردش‌کار IPA امضاشده تولید نمی‌کند.

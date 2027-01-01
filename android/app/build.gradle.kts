@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "com.tapik.vpn"
+    namespace = "com.behno.vpn"
     compileSdk = 35
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "com.tapik.vpn"
+        applicationId = "com.behno.vpn"
         minSdk = 26
         targetSdk = 35
         versionCode = 10
@@ -23,12 +23,12 @@ android {
 
     signingConfigs {
         create("release") {
-            val path = System.getenv("TAPIK_KEYSTORE")
+            val path = System.getenv("BEHNO_VPN_KEYSTORE")
             if (!path.isNullOrEmpty()) {
                 storeFile = file(path)
-                storePassword = System.getenv("TAPIK_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("TAPIK_KEY_ALIAS")
-                keyPassword = System.getenv("TAPIK_KEY_PASSWORD")
+                storePassword = System.getenv("BEHNO_VPN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BEHNO_VPN_KEY_ALIAS")
+                keyPassword = System.getenv("BEHNO_VPN_KEY_PASSWORD")
             }
             enableV1Signing = true
             enableV2Signing = true
@@ -39,7 +39,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (System.getenv("TAPIK_KEYSTORE").isNullOrEmpty())
+            signingConfig = if (System.getenv("BEHNO_VPN_KEYSTORE").isNullOrEmpty())
                 signingConfigs.getByName("debug") else signingConfigs.getByName("release")
         }
     }

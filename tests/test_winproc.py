@@ -7,7 +7,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-from tapik_bridge import winproc
+from behno_vpn_bridge import winproc
 from test_regressions import app, ns
 
 
@@ -41,7 +41,7 @@ class Session(unittest.TestCase):
     def session(self, code, protect=None):
         obj, seen = app(), []
         obj.cancel_requested = False
-        obj.active_protocol, obj.active_proxy_mode, obj.active_process = "Tapik Bridge", "tun", None
+        obj.active_protocol, obj.active_proxy_mode, obj.active_process = "Behno-VPN Bridge", "tun", None
         obj._require_exe = lambda *a: "sing-box.exe"
         real = child(code)
         obj._launch_process = lambda *a, **k: real

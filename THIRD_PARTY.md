@@ -5,7 +5,7 @@
 - Source: https://github.com/v7lthronyx1/filternet (commit `ad1d22b`, v2.3.0)
 - Author: Aiden Azad (V7lthronyx)
 - License: MIT (full text below)
-- Used for: algorithms and ideas ported, with changes, into the TapikVPN diagnostics, WireGuard
+- Used for: algorithms and ideas ported, with changes, into the Behno-VPN diagnostics, WireGuard
   preparation, bare-IP DoH, stale-route cleanup, update-mirror pinning and bridge protocol
   engine work described in [docs/roadmap-1.0.0.md](docs/roadmap-1.0.0.md). Files that contain
   ported code say so in their header and list the FilterNet file they come from.
@@ -38,6 +38,6 @@ SOFTWARE.
 
 - Source: https://www.nayuki.io/page/qr-code-generator-library
 - License: MIT, Copyright (c) Project Nayuki
-- Used for: `tapik_bridge/qr.py` follows its encoding steps (block layout, Reed-Solomon, module
-  placement, mask penalty). Written again for TapikVPN; output is checked against the python-qrcode
+- Used for: `behno_vpn_bridge/qr.py` follows its encoding steps (block layout, Reed-Solomon, module
+  placement, mask penalty). Written again for Behno-VPN; output is checked against the python-qrcode
   package in `tests/test_qr.py`.

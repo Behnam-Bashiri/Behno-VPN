@@ -1,5 +1,5 @@
 @echo off
-rem Tapik Bridge server for Windows.
+rem Behno-VPN Bridge server for Windows.
 rem   bridge_server.bat            installs what is missing, then opens the server panel (GUI)
 rem   bridge_server.bat --console  same checks, then runs the server in this console window
 setlocal
@@ -13,7 +13,7 @@ if %errorLevel% neq 0 (
     )
     exit /b
 )
-echo Checking Tapik Bridge requirements (Python, packages, firewall)...
+echo Checking Behno-VPN Bridge requirements (Python, packages, firewall)...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup_windows.ps1" -Role server
 if errorlevel 1 (
     echo.
@@ -21,19 +21,19 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-set /p PY=<"%~dp0.tapik_python"
+set /p PY=<"%~dp0.behno_vpn_python"
 if /i "%~1"=="--console" goto console
 set "PYW=%PY:python.exe=pythonw.exe%"
 if not exist "%PYW%" set "PYW=%PY%"
-echo Opening the Tapik Bridge panel...
-start "" "%PYW%" -m tapik_bridge.gui --config "%~dp0bridge_server.json"
+echo Opening the Behno-VPN Bridge panel...
+start "" "%PYW%" -m behno_vpn_bridge.gui --config "%~dp0bridge_server.json"
 exit /b 0
 
 :console
-if not exist bridge_server.json "%PY%" -m tapik_bridge.admin init
+if not exist bridge_server.json "%PY%" -m behno_vpn_bridge.admin init
 :serve
 rem exit code 75: the server installed a new version from GitHub and wants to be started again
-"%PY%" -m tapik_bridge.server --config bridge_server.json --supervised
+"%PY%" -m behno_vpn_bridge.server --config bridge_server.json --supervised
 if errorlevel 75 if not errorlevel 76 goto serve
 pause
 exit /b

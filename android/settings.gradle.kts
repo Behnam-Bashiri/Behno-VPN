@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TapikVPN"
+rootProject.name = "Behno-VPN"
 include(":app")

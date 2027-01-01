@@ -13,11 +13,11 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tapik_bridge import github_update as gu
+from behno_vpn_bridge import github_update as gu
 
 BODY = os.urandom(300 * 1024)
 SHA = hashlib.sha256(BODY).hexdigest()
-MANIFEST = {"version": "9.9.9", "files": {"server": {"name": "tapik.zip", "sha256": SHA, "size": len(BODY)}}}
+MANIFEST = {"version": "9.9.9", "files": {"server": {"name": "behno-vpn.zip", "sha256": SHA, "size": len(BODY)}}}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -42,7 +42,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if mode == "redirect":
             self.send_response(302)
-            self.send_header("Location", f"http://127.0.0.1:{srv.target}/d/tapik.zip")
+            self.send_header("Location", f"http://127.0.0.1:{srv.target}/d/behno-vpn.zip")
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -120,7 +120,7 @@ class UpdateTest(unittest.TestCase):
         path = self.download([bad_url, good_url])
         with open(path, "rb") as f:
             self.assertEqual(f.read(), BODY)
-        rng = [r for p, r in good.hits if p.endswith("tapik.zip")]
+        rng = [r for p, r in good.hits if p.endswith("behno-vpn.zip")]
         self.assertTrue(rng[0] and rng[0].startswith("bytes=") and rng[0] != "bytes=0-", rng)
         state = gu.load_state(self.state)
         self.assertEqual(state["mirror"], good_url)
@@ -153,7 +153,7 @@ class UpdateTest(unittest.TestCase):
         with self.assertRaises(gu.UpdateError) as ctx:
             self.download([corrupt_url])
         self.assertIn("SHA-256", str(ctx.exception))
-        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "out", "tapik.zip.part")))
+        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "out", "behno-vpn.zip.part")))
 
     def test_redirect_followed(self):
         good, good_url = self.mirror("ok")
@@ -166,7 +166,7 @@ class UpdateTest(unittest.TestCase):
         proxy, _ = self.mirror("ok")
         with patch.object(gu, "_proxy_for", lambda scheme, host: ("127.0.0.1", proxy.server_address[1])):
             self.download(["http://mirror.invalid/d/"])
-        self.assertEqual(proxy.hits[0][0], "http://mirror.invalid/d/tapik.zip")
+        self.assertEqual(proxy.hits[0][0], "http://mirror.invalid/d/behno-vpn.zip")
         self.assertFalse(gu.load_state(self.state).get("pins"))
 
     def test_last_good_mirror_first(self):
@@ -221,7 +221,7 @@ class PinTest(unittest.TestCase):
         self.assertEqual(gu.hosts_with_pins(twice, {}), base)
 
     def test_admin_hosts_pin(self):
-        from tapik_bridge import admin
+        from behno_vpn_bridge import admin
         with tempfile.TemporaryDirectory() as d:
             hosts = os.path.join(d, "hosts")
             with open(hosts, "w") as f:

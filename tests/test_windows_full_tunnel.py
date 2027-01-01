@@ -2,7 +2,7 @@
 
 Runs the real client window, sing-box, TUN adapter and firewall rules; only the remote Bridge is replaced
 by a local SOCKS5 server that answers every request itself. Changes the network of the machine for a few
-seconds, so it runs only with TAPIK_WINDOWS_TUNNEL_SMOKE=1, as Administrator, with bin/sing-box.exe present.
+seconds, so it runs only with BEHNO_VPN_WINDOWS_TUNNEL_SMOKE=1, as Administrator, with bin/sing-box.exe present.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-ENABLED = sys.platform == "win32" and os.environ.get("TAPIK_WINDOWS_TUNNEL_SMOKE") == "1"
+ENABLED = sys.platform == "win32" and os.environ.get("BEHNO_VPN_WINDOWS_TUNNEL_SMOKE") == "1"
 NAME = "whole-system.test"
 
 
@@ -89,7 +89,7 @@ def singbox_pids():
     return [p.pid for p in psutil.process_iter(["name"]) if (p.info["name"] or "").lower() == "sing-box.exe"]
 
 
-@unittest.skipUnless(ENABLED, "needs TAPIK_WINDOWS_TUNNEL_SMOKE=1 on Windows")
+@unittest.skipUnless(ENABLED, "needs BEHNO_VPN_WINDOWS_TUNNEL_SMOKE=1 on Windows")
 class WholeSystem(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -98,7 +98,7 @@ class WholeSystem(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         for name, data in (("settings.json", {"route_mode": "full", "anti_leak": True, "kill_switch": False,
                                               "auto_update_check": False}),
-                           ("profiles.json", [{"name": "ci", "protocol": "Tapik Bridge", "server": "203.0.113.7",
+                           ("profiles.json", [{"name": "ci", "protocol": "Behno-VPN Bridge", "server": "203.0.113.7",
                                                "port": "443", "username": "u", "password": "p"}])):
             if os.path.exists(name):
                 raise unittest.SkipTest(f"{name} exists: this is a real installation")
@@ -270,13 +270,13 @@ class WholeSystem(unittest.TestCase):
             time.sleep(1)
 
     def test_singbox_dies_with_a_crashed_client(self):
-        self.start_singbox(None, "import os,subprocess,sys,time;from tapik_bridge.winproc import ProcessJob;"
+        self.start_singbox(None, "import os,subprocess,sys,time;from behno_vpn_bridge.winproc import ProcessJob;"
                            "j=ProcessJob();p=subprocess.Popen(sys.argv[1:],creationflags=0x08000000);j.assign(p);"
                            "time.sleep(1);assert p.poll() is None;os._exit(3)")
         self.assertEqual(singbox_pids(), [])
 
     def test_ctrl_c_is_enough_for_a_normal_stop(self):
-        from tapik_bridge import winproc
+        from behno_vpn_bridge import winproc
         self.connect()
         with patch.object(self.app.active_process, "kill", side_effect=AssertionError("forced stop was needed")):
             self.assertTrue(winproc.stop_process(self.app.active_process))
@@ -284,8 +284,8 @@ class WholeSystem(unittest.TestCase):
 
 
 def load_tests(loader, tests, pattern):
-    """TAPIK_TEST_SHARD=index/count runs every count-th test, so CI can use several machines."""
-    index, count = map(int, os.environ.get("TAPIK_TEST_SHARD", "0/1").split("/"))
+    """BEHNO_VPN_TEST_SHARD=index/count runs every count-th test, so CI can use several machines."""
+    index, count = map(int, os.environ.get("BEHNO_VPN_TEST_SHARD", "0/1").split("/"))
     names = loader.getTestCaseNames(WholeSystem)
     return unittest.TestSuite(WholeSystem(name) for name in names[index::count])
 

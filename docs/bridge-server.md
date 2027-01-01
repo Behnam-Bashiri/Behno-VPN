@@ -1,49 +1,49 @@
 <div dir="rtl">
 
-# Tapik Bridge — راهنمای سرور
+# Behno-VPN Bridge — راهنمای سرور
 
 [← بازگشت به صفحهٔ اصلی](../README.md)
 
-Tapik Bridge روی یک سرور خارج از شبکهٔ فیلترشده (لینوکس یا ویندوز) اجرا می‌شود و کلاینت‌های ویندوز و اندروید ترافیک خود را از آن عبور می‌دهند. فقط Python 3.10 یا جدیدتر لازم است.
+Behno-VPN Bridge روی یک سرور خارج از شبکهٔ فیلترشده (لینوکس یا ویندوز) اجرا می‌شود و کلاینت‌های ویندوز و اندروید ترافیک خود را از آن عبور می‌دهند. فقط Python 3.10 یا جدیدتر لازم است.
 
 ```text
-برنامه‌ها ── TUN ── کلاینت Tapik ══ یک اتصال WebSocket داخل TLS (چندجریانی) ══ Tapik Bridge ── اینترنت
+برنامه‌ها ── TUN ── کلاینت Behno-VPN ══ یک اتصال WebSocket داخل TLS (چندجریانی) ══ Behno-VPN Bridge ── اینترنت
 ```
 
 ![پنل سرور](images/bridge-overview.png)
 
 ## نصب روی ویندوز (پنل گرافیکی)
 
-1. فایل `TapikBridge-server-0.9.4.zip` را از پوشهٔ [downloads](../downloads) دانلود و باز کنید.
+1. فایل `BehnoBridge-server-0.9.4.zip` را از پوشهٔ [downloads](../downloads) دانلود و باز کنید.
 2. `bridge_server.bat` را اجرا کنید. Python، بسته‌های لازم و قانون Windows Firewall خودکار بررسی و نصب می‌شوند.
-3. آیکون **Tapik Bridge** روی دسکتاپ و منوی Start ساخته می‌شود. با بستن پنجره، پنل در کنار ساعت ویندوز (system tray) می‌ماند و سرور کار می‌کند؛ با کلیک روی آیکون دوباره باز می‌شود. خروج کامل از منوی همان آیکون.
+3. آیکون **Behno-VPN Bridge** روی دسکتاپ و منوی Start ساخته می‌شود. با بستن پنجره، پنل در کنار ساعت ویندوز (system tray) می‌ماند و سرور کار می‌کند؛ با کلیک روی آیکون دوباره باز می‌شود. خروج کامل از منوی همان آیکون.
 
 اجرای سرور بدون پنل: `bridge_server.bat --console`.
 
 ## نصب روی لینوکس
 
 ```bash
-python3 -m tapik_bridge.admin init --port 443
-python3 -m tapik_bridge.admin add ali --quota 50 --monthly 1 --max-devices 2 --days 30
-python3 -m tapik_bridge.server
+python3 -m behno_vpn_bridge.admin init --port 443
+python3 -m behno_vpn_bridge.admin add ali --quota 50 --monthly 1 --max-devices 2 --days 30
+python3 -m behno_vpn_bridge.server
 ```
 
-اجرای دائمی: `deploy/tapik-bridge.service` (systemd). سرور در اولین اجرا گواهی self-signed می‌سازد و اثر انگشت SHA-256 آن را در لاگ نشان می‌دهد (بستهٔ `cryptography` یا دستور `openssl` لازم است).
+اجرای دائمی: `deploy/behno-vpn-bridge.service` (systemd). سرور در اولین اجرا گواهی self-signed می‌سازد و اثر انگشت SHA-256 آن را در لاگ نشان می‌دهد (بستهٔ `cryptography` یا دستور `openssl` لازم است).
 
 ## پروتکل‌های ورودی
 
-روی همان پورت TLS، علاوه بر پروتکل Tapik، این‌ها هم پذیرفته می‌شوند (با همان کاربر، حجم، سرعت، انقضا و محدودیت دستگاه):
+روی همان پورت TLS، علاوه بر پروتکل Behno-VPN، این‌ها هم پذیرفته می‌شوند (با همان کاربر، حجم، سرعت، انقضا و محدودیت دستگاه):
 
 | پروتکل | آدرس | احراز هویت |
 | --- | --- | --- |
-| **VLESS** | TLS خام، یا WebSocket روی `ws_path` (پیش‌فرض `/tapik`)؛ TCP، UDP، XUDP/mux.cool و sing-mux | UUID کاربر (`uuid` در کاربر، یا خودکار از نام و رمز) |
+| **VLESS** | TLS خام، یا WebSocket روی `ws_path` (پیش‌فرض `/behno-vpn`)؛ TCP، UDP، XUDP/mux.cool و sing-mux | UUID کاربر (`uuid` در کاربر، یا خودکار از نام و رمز) |
 | **Trojan** | TLS خام یا WebSocket روی `ws_path`؛ TCP، UDP و sing-mux | رمز `name:password` (یا خود رمز اگر یکتا باشد) |
 | **HTTPS proxy** | همان پورت TLS | Basic: نام و رمز کاربر |
 | **SOCKS5 و HTTP proxy** | پورت‌های ساده در `proxy_ports` (مثلاً `[1080]`)، بدون TLS | نام و رمز کاربر؛ SOCKS5 با UDP |
 
 - فعال/غیرفعال: `"protocols": {"vless": true, "trojan": true, "socks": true, "http": true}`.
-- لینک‌های آمادهٔ هر کاربر: پنل ← Users ← **Client settings**، یا `python3 -m tapik_bridge.admin links NAME`. دکمهٔ **QR code...** همان پنجره، هر لینک یا فایل WireGuard را به‌صورت کد QR نشان می‌دهد تا با گوشی (v2rayNG، Hiddify، NekoBox، Streisand، WireGuard) اسکن شود؛ **Save image...** آن را PNG یا SVG ذخیره می‌کند.
-- لینک‌ها در v2rayNG، Hiddify، NekoBox، sing-box و Xray کار می‌کنند. با گواهی self-signed، `allowInsecure=1` در لینک است؛ کلاینت‌های Tapik گواهی را pin می‌کنند.
+- لینک‌های آمادهٔ هر کاربر: پنل ← Users ← **Client settings**، یا `python3 -m behno_vpn_bridge.admin links NAME`. دکمهٔ **QR code...** همان پنجره، هر لینک یا فایل WireGuard را به‌صورت کد QR نشان می‌دهد تا با گوشی (v2rayNG، Hiddify، NekoBox، Streisand، WireGuard) اسکن شود؛ **Save image...** آن را PNG یا SVG ذخیره می‌کند.
+- لینک‌ها در v2rayNG، Hiddify، NekoBox، sing-box و Xray کار می‌کنند. با گواهی self-signed، `allowInsecure=1` در لینک است؛ کلاینت‌های Behno-VPN گواهی را pin می‌کنند.
 - پنل ← Users ← **What uses the traffic**: پرمصرف‌ترین مقصدهای هر کاربر (امروز و کل).
 - SOCKS5 و HTTP ساده رمزنگاری ندارند: فقط برای شبکهٔ داخلی یا تونل دیگر. برای OpenVPN، SSTP، L2TP و PPTP بخش [سرورهای VPN](#سرور-openvpn-sstp-l2tp-و-pptp-اختیاری) را ببینید.
 
@@ -51,14 +51,14 @@ python3 -m tapik_bridge.server
 
 بریج یک سرور WireGuard دارد (یک کلید برای هر کاربر). ترافیک وایرگارد هم داخل خود بریج می‌آید، پس حجم، سرعت، دستگاه، انقضا و مسیرهای خروج (پایین) برای آن هم اعمال می‌شود. تغییری در شبکهٔ خود سرور داده نمی‌شود (بدون TUN و بدون تغییر route).
 
-- روشن کردن: پنل ← **Servers** ← تیک WireGuard ← Save. یا `python3 -m tapik_bridge.admin wireguard on --port 51820 --endpoint SERVER-IP`
+- روشن کردن: پنل ← **Servers** ← تیک WireGuard ← Save. یا `python3 -m behno_vpn_bridge.admin wireguard on --port 51820 --endpoint SERVER-IP`
 - پورت UDP (پیش‌فرض 51820) را در فایروال سرور / پنل دیتاسنتر باز کنید. روی ویندوز `setup_windows.ps1` قانون فایروال `bin\sing-box.exe` را خودش می‌سازد.
-- فایل `.conf` هر کاربر: پنل ← **Servers** ← «Client file for a user» ← WireGuard .conf ← Show (یا Users ← Client settings)، یا `admin wg-conf NAME`. در برنامهٔ رسمی WireGuard (همهٔ سیستم‌ها) یا TapikVPN وارد کنید.
+- فایل `.conf` هر کاربر: پنل ← **Servers** ← «Client file for a user» ← WireGuard .conf ← Show (یا Users ← Client settings)، یا `admin wg-conf NAME`. در برنامهٔ رسمی WireGuard (همهٔ سیستم‌ها) یا Behno-VPN وارد کنید.
 - پیش‌فرض نصب جدید MTU ۱۲۸۰ و keepalive ۲۵ است (برای خطوط موبایل و ADSL ایران). نصب قدیمی مقدار خود را نگه می‌دارد تا دکمهٔ **Safe defaults** در همان بخش را بزنید و Save کنید.
-- کلاینت‌های TapikVPN (ویندوز و اندروید) با پروتکل «WireGuard» کلیدها را خودشان هنگام ورود از بریج می‌گیرند.
+- کلاینت‌های Behno-VPN (ویندوز و اندروید) با پروتکل «WireGuard» کلیدها را خودشان هنگام ورود از بریج می‌گیرند.
 - اجرا با sing-box (نسخهٔ 1.12.25): ویندوز از `bin\`؛ لینوکس اگر نباشد خودکار از GitHub دانلود و با SHA-256 بررسی می‌شود.
 - کلیدها و آدرس‌ها: `bridge_data/wireguard.json` (پشتیبان بگیرید؛ با حذف آن همهٔ کلیدها عوض می‌شوند).
-- وایرگارد UDP است و روی برخی اینترنت‌های ایران کند یا مسدود است؛ در آن صورت Tapik، VLESS یا Trojan.
+- وایرگارد UDP است و روی برخی اینترنت‌های ایران کند یا مسدود است؛ در آن صورت Behno-VPN، VLESS یا Trojan.
 
 ## VPN دوبل و مسیر خروج هر سرویس
 
@@ -87,26 +87,26 @@ python3 -m tapik_bridge.server
 - **Everything else goes out through**: مسیر پیش‌فرض بقیهٔ ترافیک.
 - هر کاربر هم می‌تواند مسیر پیش‌فرض خودش را داشته باشد: Users ← Edit ← **Goes out through**.
 - **If an upstream is down, go direct**: اگر خاموش باشد (پیش‌فرض)، وقتی مسیر انتخاب‌شده در دسترس نیست آن سایت‌ها باز نمی‌شوند تا ناخواسته با IP سرور باز نشوند.
-- وقتی کلاینت فقط IP فرستاده باشد، بریج نام سایت را از SNI یا Host همان اتصال می‌خواند؛ پس قانون‌های دامنه برای همهٔ پروتکل‌ها (Tapik، VLESS، Trojan، SOCKS، وایرگارد) کار می‌کنند.
+- وقتی کلاینت فقط IP فرستاده باشد، بریج نام سایت را از SNI یا Host همان اتصال می‌خواند؛ پس قانون‌های دامنه برای همهٔ پروتکل‌ها (Behno-VPN، VLESS، Trojan، SOCKS، وایرگارد) کار می‌کنند.
 - وضعیت هر مسیر (ready / starting / ERROR) در همان تب دیده می‌شود.
 
 خط فرمان:
 
 ```bash
-python3 -m tapik_bridge.admin upstream add tor tor --exit-countries de,nl
-python3 -m tapik_bridge.admin upstream add warp link /root/warp.conf
-python3 -m tapik_bridge.admin upstream add de link "vless://UUID@1.2.3.4:443?security=reality&pbk=...&sni=...#de"
-python3 -m tapik_bridge.admin route add tor --service ai --domain gemini.google.com
-python3 -m tapik_bridge.admin route add de --service telegram --user ali
-python3 -m tapik_bridge.admin upstream default direct
-python3 -m tapik_bridge.admin route list
+python3 -m behno_vpn_bridge.admin upstream add tor tor --exit-countries de,nl
+python3 -m behno_vpn_bridge.admin upstream add warp link /root/warp.conf
+python3 -m behno_vpn_bridge.admin upstream add de link "vless://UUID@1.2.3.4:443?security=reality&pbk=...&sni=...#de"
+python3 -m behno_vpn_bridge.admin route add tor --service ai --domain gemini.google.com
+python3 -m behno_vpn_bridge.admin route add de --service telegram --user ali
+python3 -m behno_vpn_bridge.admin upstream default direct
+python3 -m behno_vpn_bridge.admin route list
 ```
 
 در `bridge_server.json`: `upstreams`، `route_rules`، `default_upstream`، `upstream_fallback` و `upstream` هر کاربر (نمونه در `bridge_server.example.json`).
 
 ## رلهٔ PPTP برای اندروید
 
-کلاینت اندروید نمی‌تواند بستهٔ GRE (پروتکل ۴۷) بفرستد، پس اتصال PPTP را از طریق بریج انجام می‌دهد: کانال کنترل (TCP 1723) مثل هر اتصال دیگری و بسته‌های GRE از «رلهٔ GRE» بریج. برای این کار بریج روی لینوکس باید root باشد یا `CAP_NET_RAW` داشته باشد (فایل `deploy/tapik-bridge.service` آن را دارد). برای خاموش کردن: `"pptp_relay": false` در `bridge_server.json`. مقصدهای خصوصی/محلی مثل بقیهٔ اتصال‌ها مسدودند مگر `allow_private` روشن باشد. روی ویندوز رلهٔ GRE در دسترس نیست.
+کلاینت اندروید نمی‌تواند بستهٔ GRE (پروتکل ۴۷) بفرستد، پس اتصال PPTP را از طریق بریج انجام می‌دهد: کانال کنترل (TCP 1723) مثل هر اتصال دیگری و بسته‌های GRE از «رلهٔ GRE» بریج. برای این کار بریج روی لینوکس باید root باشد یا `CAP_NET_RAW` داشته باشد (فایل `deploy/behno-vpn-bridge.service` آن را دارد). برای خاموش کردن: `"pptp_relay": false` در `bridge_server.json`. مقصدهای خصوصی/محلی مثل بقیهٔ اتصال‌ها مسدودند مگر `allow_private` روشن باشد. روی ویندوز رلهٔ GRE در دسترس نیست.
 
 ## IPv6
 
@@ -171,7 +171,7 @@ python3 -m tapik_bridge.admin route list
 | `admin dns doh [--servers 1.1.1.1,8.8.8.8] [--tcp53]` / `admin dns system` | resolve مقصدها با DoH به IP خالی (برای بریجی که خودش روی شبکهٔ فیلترشده است) یا با DNS سیستم |
 | `admin dns-config mobileconfig\|android\|chrome\|resolved\|dnscrypt [-o FILE]` | فایل تنظیم DNS رمزنگاری‌شده برای کاربران (آیفون/مک، اندروید، Chrome، لینوکس، dnscrypt-proxy) |
 | `admin wireguard-safe-defaults` | MTU ۱۲۸۰ و keepalive ۲۵ برای نصب قدیمی (بعد از آن فایل `.conf` جدید به کاربران بدهید) |
-| `python -m tapik_bridge.wgprep in.conf [--resolve]` | آماده‌سازی فایل WireGuard دیگران: MTU امن، keepalive، حذف DNS نامعتبر، resolve نام Endpoint با DoH |
+| `python -m behno_vpn_bridge.wgprep in.conf [--resolve]` | آماده‌سازی فایل WireGuard دیگران: MTU امن، keepalive، حذف DNS نامعتبر، resolve نام Endpoint با DoH |
 | `admin upstream add/remove/list/default` | مسیرهای خروج (VPN دوبل) |
 | `admin route add/remove/list` | کدام سرویس از کدام مسیر |
 | `admin set NAME --upstream NAME` | مسیر خروج پیش‌فرض یک کاربر |
@@ -184,10 +184,10 @@ python3 -m tapik_bridge.admin route list
 ## VLESS+Reality و Hysteria2 (اختیاری)
 
 ```bash
-python -m tapik_bridge.admin sni-scan                          # یک SNI تمیز پیدا کنید
-python -m tapik_bridge.admin engine reality on --sni www.microsoft.com [--port 2053]
-python -m tapik_bridge.admin engine hysteria2 on [--port 443] [--obfs on]
-python -m tapik_bridge.admin links <user>                      # لینک‌های reality و hysteria2 هم اضافه می‌شوند
+python -m behno_vpn_bridge.admin sni-scan                          # یک SNI تمیز پیدا کنید
+python -m behno_vpn_bridge.admin engine reality on --sni www.microsoft.com [--port 2053]
+python -m behno_vpn_bridge.admin engine hysteria2 on [--port 443] [--obfs on]
+python -m behno_vpn_bridge.admin links <user>                      # لینک‌های reality و hysteria2 هم اضافه می‌شوند
 ```
 
 یا در پنل: تب **Servers** ← «Anti-filter protocols». پیش‌فرض خاموش؛ همان کاربرها، سهمیه، سرعت و مسیر خروج. sing-box بار اول خودکار دانلود و فایروال خودکار باز می‌شود. جزئیات و محدودیت‌ها: [engine.md](engine.md).
@@ -195,14 +195,14 @@ python -m tapik_bridge.admin links <user>                      # لینک‌ها
 ## ممیزی سرور، SNI تمیز و BBR
 
 ```bash
-python -m tapik_bridge.admin audit [--lang fa] [--json]   # ریسک میزبان (ASN)، BBR، پورت‌های عمومی اضافه؛ چیزی تغییر نمی‌کند
-python -m tapik_bridge.admin sni-scan [name ...]          # نام‌هایی که TLS 1.3 و h2 می‌دهند، سریع‌ترین اول
-python -m tapik_bridge.admin bbr status|on --yes|off      # لینوکس: روشن کردن BBR + fq؛ off مقدارهای قبلی را برمی‌گرداند
+python -m behno_vpn_bridge.admin audit [--lang fa] [--json]   # ریسک میزبان (ASN)، BBR، پورت‌های عمومی اضافه؛ چیزی تغییر نمی‌کند
+python -m behno_vpn_bridge.admin sni-scan [name ...]          # نام‌هایی که TLS 1.3 و h2 می‌دهند، سریع‌ترین اول
+python -m behno_vpn_bridge.admin bbr status|on --yes|off      # لینوکس: روشن کردن BBR + fq؛ off مقدارهای قبلی را برمی‌گرداند
 ```
 
-- ریسک میزبان از `tapik_bridge/hosting_risk.json` خوانده می‌شود (تجربهٔ گزارش‌شده، نه اندازه‌گیری؛ قابل ویرایش). ارائه‌دهندهٔ ناشناخته «unknown» است؛ همیشه بریج را از داخل ایران با عیب‌یاب بسنجید.
+- ریسک میزبان از `behno_vpn_bridge/hosting_risk.json` خوانده می‌شود (تجربهٔ گزارش‌شده، نه اندازه‌گیری؛ قابل ویرایش). ارائه‌دهندهٔ ناشناخته «unknown» است؛ همیشه بریج را از داخل ایران با عیب‌یاب بسنجید.
 - پورت‌هایی که بیرون از loopback باز هستند و بریج از آن‌ها استفاده نمی‌کند (جز 22) هشدار می‌گیرند.
-- BBR فقط با `bbr on --yes` روشن می‌شود: فایل `/etc/sysctl.d/90-tapik-bbr.conf` ساخته و مقدارهای قبلی در `bridge_data/bbr_backup.json` نگه داشته می‌شود.
+- BBR فقط با `bbr on --yes` روشن می‌شود: فایل `/etc/sysctl.d/90-behno-vpn-bbr.conf` ساخته و مقدارهای قبلی در `bridge_data/bbr_backup.json` نگه داشته می‌شود.
 - در پنل: تب **Doctor** ← **Audit this server** (همان ممیزی و پنج SNI تمیز اول).
 
 ## به‌روزرسانی خودکار خود بریج
@@ -210,24 +210,24 @@ python -m tapik_bridge.admin bbr status|on --yes|off      # لینوکس: روش
 از نسخهٔ 0.7.0 بریج خودش را از GitHub به‌روز می‌کند (پیش‌فرض روشن؛ چند دقیقه پس از شروع و سپس هر ۶ ساعت):
 
 1. `downloads/latest.json` از GitHub خوانده می‌شود (اگر raw.githubusercontent.com فیلتر باشد، github.com و jsDelivr هم امتحان می‌شوند).
-   میروری که بار قبل کار کرد اول امتحان می‌شود؛ اتصال و پاسخ اول زمان کوتاهی دارند و دانلودی که تقریباً متوقف شود (کمتر از ۴ کیلوبایت بر ثانیه در ۱۲ ثانیه) یا قطع شود از میرور بعدی **ادامه** پیدا می‌کند (HTTP Range). پیش‌فرض IPv4 است (`TAPIK_UPDATE_IPV6=1` برای IPv6). آدرس سروری از CDN که یک دانلود کامل و درست داد در حافظهٔ برنامه (`~/.tapikvpn/update_state.json`) pin می‌شود، نه در فایل hosts. اگر پروکسی سیستم تنظیم باشد (ویندوز وقتی وصل هستید) دانلود از همان پروکسی می‌رود. پس از هر تغییر در `downloads/` روی main، کش jsDelivr خودکار پاک می‌شود (`.github/workflows/purge-jsdelivr.yml`).
+   میروری که بار قبل کار کرد اول امتحان می‌شود؛ اتصال و پاسخ اول زمان کوتاهی دارند و دانلودی که تقریباً متوقف شود (کمتر از ۴ کیلوبایت بر ثانیه در ۱۲ ثانیه) یا قطع شود از میرور بعدی **ادامه** پیدا می‌کند (HTTP Range). پیش‌فرض IPv4 است (`BEHNO_VPN_UPDATE_IPV6=1` برای IPv6). آدرس سروری از CDN که یک دانلود کامل و درست داد در حافظهٔ برنامه (`~/.behno-vpn/update_state.json`) pin می‌شود، نه در فایل hosts. اگر پروکسی سیستم تنظیم باشد (ویندوز وقتی وصل هستید) دانلود از همان پروکسی می‌رود. پس از هر تغییر در `downloads/` روی main، کش jsDelivr خودکار پاک می‌شود (`.github/workflows/purge-jsdelivr.yml`).
 2. فایل سرور دانلود و **SHA-256** آن بررسی می‌شود؛ همهٔ فایل‌های Python کامپایل و نسخهٔ جدید یک بار آزمایشی اجرا می‌شود.
 3. از فایل‌های فعلی نسخهٔ پشتیبان در `bridge_data/backup/<نسخه>` گرفته می‌شود و فایل‌های جدید جایگزین می‌شوند. `bridge_server.json`، کاربران، گواهی‌ها، کلیدها، `bridge_data/` و `bin/` هرگز دست نمی‌خورند.
 4. بریج در چند ثانیه دوباره اجرا می‌شود و کلاینت‌ها خودشان دوباره وصل می‌شوند. لینوکس: همان PID (systemd متوجه نمی‌شود). ویندوز: پنل یا `bridge_server.bat --console` سرور را دوباره اجرا می‌کند.
 5. اگر نسخهٔ جدید سه بار پشت سر هم اجرا نشود، نسخهٔ قبلی خودکار برمی‌گردد و آن نسخه دیگر خودکار نصب نمی‌شود.
 
-فقط روی بریج لینوکس و فقط با دستور صریح: `python -m tapik_bridge.admin hosts-pin` یک دانلود کامل از میرورها می‌گیرد و سرورهای تأییدشده را در `/etc/hosts` (بین دو خط `# tapik-pin`) می‌نویسد تا apt/pip هم از همان‌ها استفاده کنند؛ `hosts-pin --remove` برمی‌گرداند.
+فقط روی بریج لینوکس و فقط با دستور صریح: `python -m behno_vpn_bridge.admin hosts-pin` یک دانلود کامل از میرورها می‌گیرد و سرورهای تأییدشده را در `/etc/hosts` (بین دو خط `# behno-vpn-pin`) می‌نویسد تا apt/pip هم از همان‌ها استفاده کنند؛ `hosts-pin --remove` برمی‌گرداند.
 
 در پنل: تب **Updates** ← «This bridge server» (روشن/خاموش و دکمهٔ **Update now from GitHub**). خط فرمان:
 
 ```bash
-python3 -m tapik_bridge.admin self-update --check   # فقط بررسی
-python3 -m tapik_bridge.admin self-update           # نصب (اگر سرور روشن است، خود سرور نصب و ری‌استارت می‌کند)
-python3 -m tapik_bridge.admin auto-update off       # خاموش کردن به‌روزرسانی خودکار
+python3 -m behno_vpn_bridge.admin self-update --check   # فقط بررسی
+python3 -m behno_vpn_bridge.admin self-update           # نصب (اگر سرور روشن است، خود سرور نصب و ری‌استارت می‌کند)
+python3 -m behno_vpn_bridge.admin auto-update off       # خاموش کردن به‌روزرسانی خودکار
 ```
 
-- کاربر سرویس (مثلاً `tapik` در لینوکس) باید مالک پوشهٔ نصب باشد: `sudo chown -R tapik /opt/TapikVPN`.
-- اگر GitHub روی سرور در دسترس نیست، یک کپی از پوشهٔ `downloads/` روی وب‌سرور خودتان بگذارید و متغیر `TAPIK_UPDATE_URL=https://example.com/tapik/downloads/` را تنظیم کنید (systemd: `Environment=` در فایل سرویس).
+- کاربر سرویس (مثلاً `behno-vpn` در لینوکس) باید مالک پوشهٔ نصب باشد: `sudo chown -R behno-vpn /opt/Behno-VPN`.
+- اگر GitHub روی سرور در دسترس نیست، یک کپی از پوشهٔ `downloads/` روی وب‌سرور خودتان بگذارید و متغیر `BEHNO_VPN_UPDATE_URL=https://example.com/behno/downloads/` را تنظیم کنید (systemd: `Environment=` در فایل سرویس).
 - بریج‌های 0.6.x و قبل‌تر این قابلیت را ندارند: یک بار 0.7.0 را دستی نصب کنید؛ از آن به بعد خودکار است.
 
 ## سرور OpenVPN، SSTP، L2TP و PPTP (اختیاری)
@@ -242,9 +242,9 @@ python3 -m tapik_bridge.admin auto-update off       # خاموش کردن به�
 خط فرمان (همان کار پنل):
 
 ```bash
-python3 -m tapik_bridge.admin vpnserver openvpn on --port 1194 --proto udp --endpoint vpn.example.com
-python3 -m tapik_bridge.admin vpnserver sstp on --port 8443
-python3 -m tapik_bridge.admin ovpn ali > ali.ovpn        # فایل کلاینت OpenVPN
+python3 -m behno_vpn_bridge.admin vpnserver openvpn on --port 1194 --proto udp --endpoint vpn.example.com
+python3 -m behno_vpn_bridge.admin vpnserver sstp on --port 8443
+python3 -m behno_vpn_bridge.admin ovpn ali > ali.ovpn        # فایل کلاینت OpenVPN
 ```
 
 - **OpenVPN**: گواهی و کلید tls-crypt خودکار ساخته می‌شود (`bridge_data/vpnserver/`)، ورود با نام کاربری و رمز بریج، زیرشبکه `10.78.0.0/24`. فایروال ابری (پنل ارائه‌دهندهٔ سرور) را باید خودتان باز کنید.
@@ -254,7 +254,7 @@ python3 -m tapik_bridge.admin ovpn ali > ali.ovpn        # فایل کلاینت
 
 ## اتصال MikroTik (RouterOS 7) به بریج
 
-میکروتیک پروتکل خود بریج (Tapik، VLESS) را ندارد؛ پس با یکی از پروتکل‌های استاندارد به بریج وصل می‌شود. هر کاربر بریج می‌تواند یک روتر باشد.
+میکروتیک پروتکل خود بریج (Behno-VPN، VLESS) را ندارد؛ پس با یکی از پروتکل‌های استاندارد به بریج وصل می‌شود. هر کاربر بریج می‌تواند یک روتر باشد.
 
 | روش | کجا کار می‌کند | حجم/سرعت بریج اعمال می‌شود؟ | توضیح |
 | --- | --- | --- | --- |
@@ -270,24 +270,24 @@ python3 -m tapik_bridge.admin ovpn ali > ali.ovpn        # فایل کلاینت
 4. متن را Copy کنید و در Winbox ← New Terminal (یا SSH) روتر paste کنید. RouterOS باید نسخهٔ 7 باشد.
 5. بررسی: `/interface wireguard peers print` باید `last-handshake` داشته باشد؛ از یک کامپیوتر پشت روتر IP عمومی را ببینید: باید IP سرور بریج باشد.
 
-**دستورها چه می‌کنند:** یک اینترفیس `tapik-wireguard` با کلید همان کاربر و peer به سمت بریج می‌سازند؛ یک جدول مسیریابی `tapik` با مسیر پیش‌فرض از تونل؛ `routing rule` که فقط ترافیک شبکهٔ LAN را به آن جدول می‌فرستد (مقصدهای خصوصی 10/8، 172.16/12 و 192.168/16 از مسیر عادی می‌روند تا دسترسی به خود روتر و شبکه‌های داخلی قطع نشود)؛ و NAT (masquerade) روی تونل. خود روتر و بقیهٔ شبکه‌ها مسیر عادی‌شان را دارند. آخرین خط خروجی، دستور پاک کردن همه‌چیز است.
+**دستورها چه می‌کنند:** یک اینترفیس `behno-vpn-wireguard` با کلید همان کاربر و peer به سمت بریج می‌سازند؛ یک جدول مسیریابی `behno-vpn` با مسیر پیش‌فرض از تونل؛ `routing rule` که فقط ترافیک شبکهٔ LAN را به آن جدول می‌فرستد (مقصدهای خصوصی 10/8، 172.16/12 و 192.168/16 از مسیر عادی می‌روند تا دسترسی به خود روتر و شبکه‌های داخلی قطع نشود)؛ و NAT (masquerade) روی تونل. خود روتر و بقیهٔ شبکه‌ها مسیر عادی‌شان را دارند. آخرین خط خروجی، دستور پاک کردن همه‌چیز است.
 
 **OpenVPN برای میکروتیک:** پنل ← Servers ← تیک OpenVPN، تیک **OpenVPN tls-crypt را بردارید**، Save؛ بعد File = MikroTik: OpenVPN. (با برداشتن tls-crypt فایل‌های `.ovpn` قبلی کاربران دیگر باید دوباره ساخته شوند.)
 
 خط فرمان (همان خروجی):
 
 ```bash
-python3 -m tapik_bridge.admin mikrotik ali wireguard --lan 192.168.88.0/24
-python3 -m tapik_bridge.admin mikrotik ali ovpn      # بعد از: vpnserver openvpn on --no-tls-crypt
-python3 -m tapik_bridge.admin mikrotik ali sstp      # فقط بریج لینوکس
+python3 -m behno_vpn_bridge.admin mikrotik ali wireguard --lan 192.168.88.0/24
+python3 -m behno_vpn_bridge.admin mikrotik ali ovpn      # بعد از: vpnserver openvpn on --no-tls-crypt
+python3 -m behno_vpn_bridge.admin mikrotik ali sstp      # فقط بریج لینوکس
 ```
 
 ## به‌روزرسانی کلاینت‌ها از طریق بریج
 
 ```bash
-python3 -m tapik_bridge.admin publish android TapikVPN-android-0.4.0.apk --version 0.4.0 --notes "توضیح کوتاه"
-python3 -m tapik_bridge.admin publish windows TapikVPN-windows-0.4.0.zip --version 0.4.0
-python3 -m tapik_bridge.admin unpublish windows
+python3 -m behno_vpn_bridge.admin publish android Behno-VPN-android-0.4.0.apk --version 0.4.0 --notes "توضیح کوتاه"
+python3 -m behno_vpn_bridge.admin publish windows Behno-VPN-windows-0.4.0.zip --version 0.4.0
+python3 -m behno_vpn_bridge.admin unpublish windows
 ```
 
 کلاینت‌ها هنگام اتصال نسخهٔ جدید را می‌بینند، فایل را از همان بریج دانلود و با SHA-256 بررسی می‌کنند. `--min-version` کلاینت‌های قدیمی‌تر را تا به‌روزرسانی وصل نمی‌کند. APK اندروید باید با همان کلید نسخهٔ نصب‌شده امضا شده باشد.
@@ -308,7 +308,7 @@ python3 -m tapik_bridge.admin unpublish windows
 
 راه‌اندازی L2TP اکنون به آماده‌بودن strongSwan/VICI وابسته است. روی توزیع‌های مبتنی بر Debian، بسته‌های `strongswan-swanctl` و `charon-systemd` تهیه و سرویس `strongswan` بررسی/شروع می‌شود. روی توزیع‌های دیگر باید بسته‌های معادل و سرویس VICI موجود باشند؛ خطای آماده‌نبودن در پنل ثبت می‌شود و L2TP ساده به‌عنوان جایگزین بی‌صدا شروع نمی‌شود.
 
-تنظیمات در `bridge_data/vpnserver/swanctl.conf` ذخیره و فقط اتصال نام‌گذاری‌شدهٔ `tapik-l2tp` بارگذاری می‌شود؛ فایل‌های عمومی `/etc/ipsec.*` بازنویسی نمی‌شوند. هنگام خاموش‌کردن، اتصال Tapik terminate/unload می‌شود؛ سرویس مشترک strongSwan برای سایر کاربران متوقف نمی‌شود. اتصال نام‌گذاری‌شده را برای تنظیمات دیگری استفاده نکنید. آزمون نهایی IKE/NAT-T با Windows و MikroTik روی سرور واقعی هنوز لازم است.
+تنظیمات در `bridge_data/vpnserver/swanctl.conf` ذخیره و فقط اتصال نام‌گذاری‌شدهٔ `behno-vpn-l2tp` بارگذاری می‌شود؛ فایل‌های عمومی `/etc/ipsec.*` بازنویسی نمی‌شوند. هنگام خاموش‌کردن، اتصال Behno-VPN terminate/unload می‌شود؛ سرویس مشترک strongSwan برای سایر کاربران متوقف نمی‌شود. اتصال نام‌گذاری‌شده را برای تنظیمات دیگری استفاده نکنید. آزمون نهایی IKE/NAT-T با Windows و MikroTik روی سرور واقعی هنوز لازم است.
 
 ## گواهی خودکار IP در ویندوز
 
