@@ -17,19 +17,27 @@ internal fun AppCompatActivity.mobileLogin(onProfiles: (List<Profile>) -> Unit) 
         val inset = (22 * resources.displayMetrics.density).toInt()
         setPadding(inset, inset / 2, inset, 0)
     }
-    fun field(label: String, type: Int) = EditText(this).apply {
-        hint = label
-        inputType = type
-        isSingleLine = true
-        isSaveEnabled = false
-        box.addView(this)
+    fun field(label: String, type: Int): EditText {
+        val frame = com.google.android.material.textfield.TextInputLayout(this).apply {
+            hint = label
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+        }
+        val edit = com.google.android.material.textfield.TextInputEditText(frame.context).apply {
+            inputType = type
+            isSingleLine = true
+            isSaveEnabled = false
+            textDirection = android.view.View.TEXT_DIRECTION_LTR
+        }
+        frame.addView(edit)
+        box.addView(frame, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = (12 * resources.displayMetrics.density).toInt() })
+        return edit
     }
     val host = field("Server IP or domain", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
     host.setText(prefs.getString("host", ""))
     val phone = field("Phone / شماره موبایل", InputType.TYPE_CLASS_PHONE)
     val password = field("Password / رمز عبور", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-    val dialog = AlertDialog.Builder(this).setTitle("Behno-VPN • ورود")
-        .setView(box).setNegativeButton(android.R.string.cancel, null)
+    val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.mobile_login)
+        .setView(android.widget.ScrollView(this).apply { addView(box) }).setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton("ورود و دریافت اتصال‌ها", null).show()
     val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     submit.setOnClickListener {

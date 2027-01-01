@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.BehnoVPN" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.BehnoVPN" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/shell</item>
+        <item name="android:colorBackground">@color/shell</item>
+        <item name="android:statusBarColor">@color/shell</item>
+        <item name="android:navigationBarColor">@color/panel</item>
+        <item name="colorSurface">@color/panel</item>
+        <item name="colorOnSurface">#F0F6FF</item>
+        <item name="colorOnSurfaceVariant">#A6B8D0</item>
+        <item name="colorSecondaryContainer">#164442</item>
+        <item name="colorOnSecondaryContainer">#72F2D4</item>
+        <item name="colorOnPrimary">#042F2C</item>
         <item name="colorPrimary">@color/brand</item>
         <item name="colorSecondary">@color/brand_teal</item>
         <item name="colorTertiary">@color/status_ok</item>
     </style>
 
     <style name="BehnoVPN.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/panel</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">#23334B</item>
         <item name="cardCornerRadius">20dp</item>
         <item name="contentPadding">16dp</item>
         <item name="android:layout_marginTop">12dp</item>

@@ -12,8 +12,8 @@ android {
         applicationId = "com.behno.vpn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.1.0"
         externalNativeBuild {
             ndkBuild {
                 targets += "hev-socks5-tunnel"

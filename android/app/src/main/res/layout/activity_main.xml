@@ -9,12 +9,14 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title="@string/app_name"
+        app:logo="@drawable/ic_brand" android:background="@color/shell" app:titleMarginStart="12dp" app:title="@string/app_name"
         app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:id="@+id/viewport"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -25,12 +27,9 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mobile_login"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/mobile_login" />
-
+        <LinearLayout android:id="@+id/page_home" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="visible">
             <!-- Status + connect button -->
             <LinearLayout
                 android:id="@+id/hero"
@@ -49,7 +48,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
-                    android:textSize="24sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -61,29 +60,32 @@
                     android:textColor="#DDFFFFFF"
                     android:textSize="14sp" />
 
+                <FrameLayout android:layout_width="match_parent" android:layout_height="188dp">
+                    <com.behno.vpn.SignalHalo android:id="@+id/halo" android:layout_width="match_parent" android:layout_height="match_parent" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/connect"
-                    android:layout_width="132dp"
-                    android:layout_height="132dp"
-                    android:layout_marginTop="18dp"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:layout_gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
-                    app:backgroundTint="#33FFFFFF"
-                    app:cornerRadius="66dp"
+                    app:backgroundTint="#55F4CD"
+                    app:cornerRadius="56dp"
                     app:icon="@drawable/ic_power"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
-                    app:iconSize="64dp"
-                    app:iconTint="#FFFFFF"
-                    app:strokeColor="#CCFFFFFF"
+                    app:iconSize="48dp"
+                    app:iconTint="#072D31"
+                    app:strokeColor="#A7FFE5"
                     app:strokeWidth="3dp" />
 
+                </FrameLayout>
                 <TextView
                     android:id="@+id/connect_hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="0dp"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -98,6 +100,14 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton android:id="@+id/fast_login"
+                style="@style/Widget.Material3.Button.TonalButton" android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                android:text="@string/mobile_login" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/switch_profile"
+                style="@style/Widget.Material3.Button.OutlinedButton" android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                android:text="@string/setup_connection" />
             <!-- Live numbers -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/BehnoVPN.Card"
@@ -118,7 +128,7 @@
                             android:layout_height="wrap_content" android:text="@string/stat_down" />
                         <TextView android:id="@+id/stat_down" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:textColor="@color/chart_down" android:text="-" />
+                            android:textColor="@color/chart_down" android:text="?" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -130,7 +140,7 @@
                             android:layout_height="wrap_content" android:text="@string/stat_up" />
                         <TextView android:id="@+id/stat_up" style="@style/BehnoVPN.StatValue"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:textColor="@color/chart_up" android:text="-" />
+                            android:textColor="@color/chart_up" android:text="?" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -141,7 +151,7 @@
                         <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_used" />
                         <TextView android:id="@+id/stat_total" style="@style/BehnoVPN.StatValue"
-                            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="-" />
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="?" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -152,13 +162,13 @@
                         <TextView style="@style/BehnoVPN.StatTitle" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:text="@string/stat_ping" />
                         <TextView android:id="@+id/stat_ping" style="@style/BehnoVPN.StatValue"
-                            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="-" />
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="?" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Speed graph -->
-            <com.google.android.material.card.MaterialCardView
+            <com.google.android.material.card.MaterialCardView android:id="@+id/graph_panel"
                 style="@style/BehnoVPN.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -177,7 +187,7 @@
                     <com.behno.vpn.SpeedChart
                         android:id="@+id/chart"
                         android:layout_width="match_parent"
-                        android:layout_height="160dp"
+                        android:layout_height="124dp"
                         android:layout_marginTop="8dp" />
 
                     <TextView
@@ -189,6 +199,17 @@
                         android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+
+        </LinearLayout>
+        <LinearLayout android:id="@+id/page_profiles" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mobile_login"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mobile_login" />
 
             <!-- Bridges -->
             <com.google.android.material.card.MaterialCardView
@@ -238,6 +259,29 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+
+        </LinearLayout>
+        <LinearLayout android:id="@+id/page_settings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone">
+            <com.google.android.material.card.MaterialCardView style="@style/BehnoVPN.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        style="@style/BehnoVPN.SectionTitle" android:text="@string/quick_controls" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/quick_switch"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp"
+                        android:text="@string/quick_switch" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/tile_add"
+                style="@style/Widget.Material3.Button.TonalButton" android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                android:text="@string/add_tile" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/system_vpn"
+                style="@style/Widget.Material3.Button.OutlinedButton" android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                android:text="@string/always_on" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <!-- Route: everything or selected services -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/BehnoVPN.Card"
@@ -409,6 +453,12 @@
                     android:layout_height="wrap_content"
                     android:text="@string/check_updates" />
             </LinearLayout>
+
+        </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/navigation" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/panel" app:labelVisibilityMode="labeled"
+        app:menu="@menu/navigation" />
 </LinearLayout>

@@ -29,8 +29,19 @@ jobs:
       - name: Fetch tunnel library (pinned)
         run: android/scripts/fetch-hev.sh
 
-      - name: Build OpenVPN for Android (pinned sources)
-        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" android/scripts/build-openvpn.sh
+      - name: Build OpenVPN or reuse identical native libraries from the pinned release
+        run: |
+          apk=downloads/Behno-VPN-android-1.0.0.apk
+          if [ "$(git hash-object android/scripts/build-openvpn.sh)" = c97c926bf591bdabb74f693fa5a665dbe1ce43fb ] &&
+             echo "597349df7c8f17908307b737aad1a1004e08b3c7f9055a9d7c0fff45eb21ab4a  $apk" | sha256sum -c -; then
+            for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+              dir=android/app/src/main/jniLibs/$abi
+              mkdir -p "$dir"
+              unzip -p "$apk" "lib/$abi/libopenvpn.so" > "$dir/libopenvpn.so"
+            done
+          else
+            ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" android/scripts/build-openvpn.sh
+          fi
 
       - name: Unit tests (PPP, MS-CHAPv2, MPPE)
         working-directory: android

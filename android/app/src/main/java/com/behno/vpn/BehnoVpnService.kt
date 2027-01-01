@@ -98,6 +98,7 @@ class BehnoVpnService : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
+        QuickControls.hide(this)
         startForegroundCompat(notification(getString(R.string.status_connecting), profile.title))
         if (worker?.isAlive == true) return START_STICKY
         stopping = false
@@ -554,6 +555,7 @@ class BehnoVpnService : VpnService() {
         VpnState.sharing = ""
         if (!keepError) VpnState.set(VpnState.Status.DISCONNECTED) else VpnState.notifyListeners()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        QuickControls.refresh(this)
         stopSelf()
     }
 

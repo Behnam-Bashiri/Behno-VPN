@@ -89,7 +89,38 @@ class MainActivity : AppCompatActivity() {
         statPing = findViewById(R.id.stat_ping)
         list = findViewById(R.id.profiles)
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        if (Build.VERSION.SDK_INT >= 35) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(toolbar) { v, insets ->
+                val top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+                val lp = v.layoutParams as android.view.ViewGroup.MarginLayoutParams
+                if (lp.topMargin != top) { lp.topMargin = top; v.layoutParams = lp }
+                insets
+            }
+        }
         toolbar.inflateMenu(R.menu.main)
+        val navigation = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.navigation)
+        val scroll = findViewById<androidx.core.widget.NestedScrollView>(R.id.viewport)
+        navigation.setOnItemSelectedListener { item ->
+            findViewById<View>(R.id.page_home).visibility = if (item.itemId == R.id.nav_home) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.page_profiles).visibility = if (item.itemId == R.id.nav_profiles) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.page_settings).visibility = if (item.itemId == R.id.nav_settings) View.VISIBLE else View.GONE
+            scroll.post { scroll.scrollTo(0, 0) }
+            true
+        }
+        findViewById<View>(R.id.switch_profile).setOnClickListener { navigation.selectedItemId = R.id.nav_profiles }
+        findViewById<View>(R.id.fast_login).setOnClickListener { findViewById<View>(R.id.mobile_login).performClick() }
+        findViewById<View>(R.id.tile_add).setOnClickListener { QuickControls.addTile(this) }
+        findViewById<View>(R.id.system_vpn).setOnClickListener { showAlwaysOnHelp() }
+        findViewById<MaterialSwitch>(R.id.quick_switch).apply {
+            isChecked = QuickControls.enabled(this@MainActivity)
+            setOnCheckedChangeListener { _, enabled ->
+                QuickControls.toggle(this@MainActivity, enabled)
+                if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                }
+            }
+        }
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_doctor -> runDoctor()
@@ -101,13 +132,14 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        findViewById<android.view.View>(R.id.mobile_login).setOnClickListener {
+        findViewById<View>(R.id.mobile_login).setOnClickListener {
             mobileLogin { imported ->
                 profiles.removeAll { it.id.startsWith("mobile:") }
                 profiles.addAll(0, imported)
                 selectedId = imported.first().id
                 ProfileStore.save(this, profiles)
                 renderProfiles()
+                navigation.selectedItemId = R.id.nav_home
             }
         }
         profiles = ProfileStore.load(this)
@@ -170,11 +202,6 @@ class MainActivity : AppCompatActivity() {
         connect.setOnClickListener { onConnectClicked() }
         findViewById<View>(R.id.add).setOnClickListener { editProfile(null) }
 
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
         renderProfiles()
     }
 
@@ -192,6 +219,11 @@ class MainActivity : AppCompatActivity() {
         renderRoute()
         renderShare()
         connect.postDelayed(ticker, 1000)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        QuickControls.refresh(this)
     }
 
     private fun showAlwaysOnHelp() {
@@ -296,7 +328,7 @@ class MainActivity : AppCompatActivity() {
                 startService(Intent(this, BehnoVpnService::class.java).setAction(BehnoVpnService.ACTION_DISCONNECT))
             }
             else -> {
-                if (currentProfile() == null) { toast(getString(R.string.no_profile)); return }
+                if (currentProfile() == null) { findViewById<View>(R.id.mobile_login).performClick(); return }
                 val intent = VpnService.prepare(this)
                 if (intent != null) vpnPermission.launch(intent) else startVpn()
             }
@@ -308,6 +340,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun startVpn() {
         val profile = autoProfile?.also { autoProfile = null } ?: currentProfile() ?: return
+        if (Build.VERSION.SDK_INT >= 33 && QuickControls.enabled(this) &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
         val intent = Intent(this, BehnoVpnService::class.java)
             .setAction(BehnoVpnService.ACTION_CONNECT)
             .putExtra(BehnoVpnService.EXTRA_PROFILE, profile.toJson().toString())
@@ -406,7 +442,15 @@ class MainActivity : AppCompatActivity() {
             active -> getString(R.string.tap_to_cancel)
             else -> getString(R.string.tap_to_connect)
         }
-        selected.text = currentProfile()?.let { "${it.title} · ${it.server}" } ?: getString(R.string.no_profile)
+        selected.text = currentProfile()?.let { if (it.id.startsWith("mobile:")) it.kind.uppercase() else it.title }
+            ?: getString(R.string.choose_connection)
+        findViewById<TextView>(R.id.switch_profile).text = currentProfile()?.let {
+            getString(R.string.change_connection, it.kind.uppercase())
+        } ?: getString(R.string.setup_connection)
+        findViewById<View>(R.id.fast_login).visibility = if (profiles.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.graph_panel).visibility = if (profiles.isNotEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.mobile_login).isEnabled = !active
+        findViewById<View>(R.id.halo).invalidate()
         location.text = when {
             VpnState.status == VpnState.Status.ERROR && VpnState.message.isNotEmpty() -> VpnState.message
             VpnState.location.isNotEmpty() -> "${getString(R.string.location)}: ${VpnState.location}"
@@ -578,7 +622,8 @@ class MainActivity : AppCompatActivity() {
             row.findViewById<ImageButton>(R.id.more).setOnClickListener { profileMenu(profile) }
             list.addView(row)
         }
-        if (selectedId != null) ProfileStore.setSelected(this, selectedId)
+        ProfileStore.setSelected(this, selectedId)
+        QuickControls.refresh(this)
         render()
     }
 

@@ -187,10 +187,8 @@ class BridgeClient(
         }
     }
 
-    private fun startTls(raw: Socket): Socket {
-        val sni = profile.domain.ifBlank {
-            profile.sni.ifBlank { if (BridgeProtocol.isIpLiteral(profile.server)) "" else profile.server }
-        }
+    // All streams of one client target the same profile. Reuse only that client's TLS session cache.
+    private val tlsFactory by lazy {
         val context = SSLContext.getInstance("TLS")
         if (profile.domain.isNotBlank()) {
             context.init(null, null, null) // system CA store
@@ -198,11 +196,16 @@ class BridgeClient(
             // Self-signed bridge certificate: verified below against the pinned fingerprint.
             context.init(null, arrayOf<TrustManager>(PinnedTrustManager), SecureRandom())
         }
-        val ssl = context.socketFactory.createSocket(raw, sni.ifEmpty { profile.server }, profile.port, true) as SSLSocket
+        context.socketFactory
+    }
+
+    private fun startTls(raw: Socket): Socket {
+        val peer = profile.domain.ifBlank { profile.sni.ifBlank { profile.server } }
+        val ssl = tlsFactory.createSocket(raw, peer, profile.port, true) as SSLSocket
         val params = ssl.sslParameters
-        params.serverNames = if (sni.isNotEmpty()) listOf(SNIHostName(sni)) else emptyList()
+        params.serverNames = if (BridgeProtocol.isIpLiteral(peer)) emptyList() else listOf(SNIHostName(peer))
         params.protocols = ssl.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
-        params.applicationProtocols = arrayOf("http/1.1")
+        if (android.os.Build.VERSION.SDK_INT >= 29) params.applicationProtocols = arrayOf("http/1.1")
         ssl.sslParameters = params
         ssl.startHandshake()
         if (profile.domain.isNotBlank()) {
