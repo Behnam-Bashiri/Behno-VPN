@@ -7,5 +7,8 @@ if [ ! -d "$repo/.git" ]; then
     git clone https://github.com/WireGuard/wireguard-apple.git "$repo"
 fi
 git -C "$repo" checkout --detach "$rev"
+# The pinned manifest uses macOS 12 and iOS 15 platform constants added in SwiftPM 5.5.
+sed '1s/swift-tools-version:5.3/swift-tools-version:5.5/' "$repo/Package.swift" > "$repo/Package.swift.new"
+mv "$repo/Package.swift.new" "$repo/Package.swift"
 mkdir -p Generated
 xcodegen generate
