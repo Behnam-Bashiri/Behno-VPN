@@ -25,6 +25,12 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mobile_login"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mobile_login" />
+
             <!-- Status + connect button -->
             <LinearLayout
                 android:id="@+id/hero"

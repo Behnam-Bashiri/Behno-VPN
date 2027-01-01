@@ -10,7 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: sh ios/prepare.sh
-      - run: xcodebuild -project ios/BehnoVPN.xcodeproj -scheme BehnoVPN -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project ios/BehnoVPN.xcodeproj -scheme BehnoVPN -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Behno-VPN-iOS-unsigned
+          path: ~/Library/Developer/Xcode/DerivedData/BehnoVPN-*/Build/Products/Release-iphoneos/BehnoVPN.app
+          if-no-files-found: error
   ubuntu:
     runs-on: ubuntu-24.04
     steps:

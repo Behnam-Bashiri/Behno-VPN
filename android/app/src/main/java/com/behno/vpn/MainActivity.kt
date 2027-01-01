@@ -101,6 +101,15 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
+        findViewById<android.view.View>(R.id.mobile_login).setOnClickListener {
+            mobileLogin { imported ->
+                profiles.removeAll { it.id.startsWith("mobile:") }
+                profiles.addAll(0, imported)
+                selectedId = imported.first().id
+                ProfileStore.save(this, profiles)
+                renderProfiles()
+            }
+        }
         profiles = ProfileStore.load(this)
         selectedId = ProfileStore.selectedId(this) ?: profiles.firstOrNull()?.id
 

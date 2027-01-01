@@ -135,4 +135,5 @@
     <string name="auto_disconnect_first">Disconnect first.</string>
     <string name="iran_direct">Iran direct: domestic sites without the VPN</string>
     <string name="iran_direct_note">Domestic (Iranian) sites go directly, everything else through the VPN. Off by default; only with \"All traffic\". Your operator sees (and may log) the domestic traffic. List: %1$s</string>
+    <string name="mobile_login">Sign in with phone</string>
 </resources>

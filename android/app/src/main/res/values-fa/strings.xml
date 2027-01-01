@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Behno-VPN</string>
     <string name="connect">اتصال</string>
@@ -135,4 +135,5 @@
     <string name="auto_disconnect_first">اول اتصال را قطع کنید.</string>
     <string name="iran_direct">ایران مستقیم: سایت‌های داخلی بدون VPN</string>
     <string name="iran_direct_note">سایت‌های داخلی مستقیم و بقیه از VPN می‌روند. پیش‌فرض خاموش؛ فقط با «همهٔ ترافیک». اپراتور ترافیک داخلی را می‌بیند و ممکن است ثبت کند. فهرست: %1$s</string>
-</resources>
+    <string name="mobile_login">ورود با شماره موبایل</string></resources>
+
