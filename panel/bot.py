@@ -230,7 +230,9 @@ def profile_action(chat,cb):
                    text='با ارسال شماره خودتان، رمز قبلی ورود اپ باطل و رمز جدید ساخته می‌شود. تا سه دقیقه فرصت دارید.',
                    reply_markup={'keyboard':[[{'text':'ارسال شماره خودم و ساخت رمز','request_contact':True}]],
                                  'resize_keyboard':True,'one_time_keyboard':True})
-    configs=mobile.profiles(user)
+    configs=mobile.profiles(user,wait=action=='profiles' or parts[-1]=='wireguard')
+    if not mobile.active(users().get(n)) or (chat!=get('admin') and not owns(chat,n)):
+        return say(chat,'دسترسی به حساب تغییر کرده است.',home)
     if action=='profiles':
         labels={'wireguard':'WireGuard • .conf','vless':'VLESS • لینک و فایل',
                 'trojan':'Trojan • لینک و فایل','openvpn':'OpenVPN • .ovpn'}

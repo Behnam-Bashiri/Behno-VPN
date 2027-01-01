@@ -92,7 +92,7 @@ def active(user):
     return not quota or core.usage().get(user['name'], {}).get('bytes', 0) < quota * 2**30
 
 
-def profiles(user, only=None):
+def profiles(user, only=None, wait=False):
     cfg = core.cfg()
     name = user['name']
     result = {}
@@ -102,13 +102,20 @@ def profiles(user, only=None):
             if kind in links and 'allowInsecure=1' not in links[kind] and cfg.get('tls', True):
                 result[kind] = links[kind]
     wg = settings(cfg)
-    if wg['enabled'] and core.live().get('wireguard', {}).get('running'):
-        state = load_state(str(core.data))
-        peer = state.get('peers', {}).get(name)
-        if peer and peer.get('address') and state.get('server', {}).get('public_key'):
-            info = dict(wg, private_key=peer['private_key'], address=peer['address'],
-                        public_key=state['server']['public_key'])
-            result['wireguard'] = client_conf(info, wg['endpoint'] or core.host, name)
+    if wg['enabled']:
+        # Config reload and WireGuard peer generation run in the bridge process.
+        deadline = time.monotonic() + (6 if wait else 0)
+        while True:
+            state = load_state(str(core.data))
+            peer = state.get('peers', {}).get(name)
+            if peer and peer.get('address') and state.get('server', {}).get('public_key'):
+                info = dict(wg, private_key=peer['private_key'], address=peer['address'],
+                            public_key=state['server']['public_key'])
+                result['wireguard'] = client_conf(info, wg['endpoint'] or core.host, name)
+                break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(.25)
     ovpn = core.base / 'client.ovpn'
     if not only and ovpn.exists() and not any(user.get(k) for k in
             ('quota_gb','speed_mbps','upload_mbps','download_mbps','max_devices','max_ips','upstream')):
@@ -143,7 +150,12 @@ def login():
         abort(401)
     with core.db() as c:
         c.execute('DELETE FROM mobile_limits WHERE id=?', (key,))
-    configs = profiles(user, body.get('protocol') == 'wireguard')
+    configs = profiles(user, body.get('protocol') == 'wireguard', wait=True)
+    current = core.users().get(user['name'])
+    if not active(current) or current != user or not core.rows(
+            'SELECT 1 FROM mobile_accounts WHERE account=? AND password_hash=?',
+            user['name'], row['password_hash']):
+        abort(401)
     payload = dict(username=user['name'], profiles=configs)
     if 'openvpn' in configs:
         payload['vpn_password'] = user['password']
@@ -154,7 +166,7 @@ def export(name, kind):
     user = core.users().get(name)
     if not active(user):
         abort(404)
-    content = profiles(user).get(kind)
+    content = profiles(user, wait=kind == 'wireguard').get(kind)
     if not content:
         abort(404)
     ext = {'wireguard':'conf', 'openvpn':'ovpn'}.get(kind, 'txt')

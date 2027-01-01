@@ -1,3 +1,4 @@
 *.sh text eol=lf
+deploy/openvpn/* text eol=lf
 *.service text eol=lf
 behno_vpn_linux.py text eol=lf

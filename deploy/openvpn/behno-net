@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+if [ "$1" = up ]; then
+ iptables -N BEHNO_OVPN
+ iptables -A BEHNO_OVPN ! -s 10.87.94.0/24 -j DROP
+ for dest in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 240.0.0.0/4; do
+  iptables -A BEHNO_OVPN -d "$dest" -j DROP
+ done
+ iptables -A BEHNO_OVPN -o eth0 -j ACCEPT
+ iptables -A BEHNO_OVPN -j DROP
+ iptables -I INPUT -i tunbehno -j DROP
+ iptables -I FORWARD -i tunbehno -j BEHNO_OVPN
+ iptables -I FORWARD -o tunbehno -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+ iptables -t nat -A POSTROUTING -s 10.87.94.0/24 -o eth0 -j MASQUERADE
+else
+ iptables -D INPUT -i tunbehno -j DROP || true
+ iptables -D FORWARD -i tunbehno -j BEHNO_OVPN || true
+ iptables -D FORWARD -o tunbehno -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT || true
+ iptables -t nat -D POSTROUTING -s 10.87.94.0/24 -o eth0 -j MASQUERADE || true
+ iptables -F BEHNO_OVPN || true
+ iptables -X BEHNO_OVPN || true
+fi
